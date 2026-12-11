@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="apple-mobile-web-app-title" content="Polski A–Ż">
+  <meta name="description" content="Nauka języka polskiego od A do Ż: alfabet, lekcje na poziomach A1–C2, gramatyka, słownik i ćwiczenia. Wszystko po polsku.">
+  <title>Polski od A do Ż</title>
+  <meta name="claude:search" content="Strona do nauki języka polskiego od A1 do C2, w całości po polsku. Zawiera lekcje, obrazkowe słówka, zabawy, gry, ćwiczenia, słownik, gramatykę i test poziomujący. Wygodna na telefonie i komputerze.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='16' fill='%23fff'/%3E%3Crect y='16' width='32' height='16' fill='%23dc143c'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styl.css">
+</head>
+<body>
+  <a class="przeskocz" href="#tresc" onclick="document.getElementById('tresc').focus();return false;">Przejdź do treści</a>
+  <header class="naglowek">
+    <a class="logo" href="#/"><span class="flaga" aria-hidden="true"></span> Polski od A do Ż</a>
+    <button class="przycisk-menu" type="button" aria-expanded="false" aria-controls="menu">☰ Menu</button>
+    <nav id="menu" aria-label="Główne menu">
+      <a href="#/" data-dzial="">🏠 Start</a>
+      <a href="#/alfabet" data-dzial="alfabet">🔤 Alfabet</a>
+      <a href="#/poziomy" data-dzial="poziomy">🎓 Lekcje A1–C2</a>
+      <a href="#/gramatyka" data-dzial="gramatyka">🧩 Gramatyka</a>
+      <a href="#/odmiana" data-dzial="odmiana">🧮 Odmiana</a>
+      <a href="#/slownik" data-dzial="slownik">📖 Słownik</a>
+      <a href="#/cwiczenia" data-dzial="cwiczenia">🎯 Ćwiczenia</a>
+      <a href="#/powtorki" data-dzial="powtorki">🔁 Powtórki</a>
+      <a href="#/test" data-dzial="test">🧭 Test poziomujący</a>
+      <a href="#/postepy" data-dzial="postepy">🏆 Postępy</a>
+    </nav>
+  </header>
+
+  <main id="tresc" tabindex="-1"></main>
+
+  <footer class="stopka">
+    <p><span class="flaga" aria-hidden="true"></span> <strong>Polski od A do Ż</strong> — ucz się codziennie po trochu. Kropla drąży skałę.</p>
+  </footer>
+
+  <noscript><p class="bez-skryptow">Aby korzystać ze strony, włącz obsługę skryptów w przeglądarce.</p></noscript>
+
+  <script src="dane/podstawa.js"></script>
+  <script src="dane/alfabet.js"></script>
+  <script src="dane/a1.js"></script>
+  <script src="dane/a2.js"></script>
+  <script src="dane/b1.js"></script>
+  <script src="dane/b2.js"></script>
+  <script src="dane/c1.js"></script>
+  <script src="dane/c2.js"></script>
+  <script src="dane/gramatyka.js"></script>
+  <script src="dane/slownik.js"></script>
+  <script src="dane/test.js"></script>
+  <script src="dane/odmiana.js"></script>
+  <script src="dane/nauka-a1.js"></script>
+  <script src="dane/nauka-a2.js"></script>
+  <script src="dane/nauka-b1.js"></script>
+  <script src="dane/nauka-b2.js"></script>
+  <script src="dane/nauka-c1.js"></script>
+  <script src="dane/nauka-c2.js"></script>
+  <script src="skrypt/odmiana.js"></script>
+  <script src="skrypt/zabawki.js"></script>
+  <script src="skrypt/nauka.js"></script>
+  <script src="skrypt/aplikacja.js"></script>
+</body>
+</html>
