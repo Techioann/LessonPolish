@@ -288,6 +288,7 @@
         ['#/slownik', '📖', 'Dictionary: ' + KURS.slownik.length + ' entries', 'each with a definition and an example'],
         ['#/gramatyka', '🧩', 'Grammar in colour', 'tenses, word order, articles and more'],
         ['#/odmiana', '🧮', 'Verb tables', 'see every verb form at a glance'],
+        ['#/feed', '🎬', 'Feed', 'swipe up: a new card every time'],
         ['#/czytanie', '📚', 'Reading', 'short texts: click a word and add it to your flashcards'],
         ['#/pisanie', '✍️', 'Writing', 'a small daily task with a checklist'],
         ['#/bledy', '⚠️', 'Common mistakes', 'see the wrong sentence, then the right one'],
@@ -639,7 +640,7 @@
     else if (dzial === 'cwiczenia') widokCwiczenia();
     else if (dzial === 'test') widokTest();
     else if (dzial === 'postepy') widokPostepy();
-    else if (DODATKI.obsluz(dzial, czesci)) { /* reading, writing, common mistakes */ }
+    else if (FEED.obsluz(dzial) || DODATKI.obsluz(dzial, czesci)) { /* reading, writing, common mistakes */ }
     else widokBrak();
 
     var aktywny = dzial === 'poziom' || dzial === 'lekcja' ? 'poziomy' : dzial;
@@ -664,6 +665,7 @@
   };
   NAUKA.ustaw(narzedzia);
   DODATKI.ustaw(narzedzia);
+  FEED.ustaw(narzedzia);
   window.addEventListener('hashchange', pokaz);
   pokaz();
 })();

@@ -28,6 +28,31 @@ KURS.napisy = {
   }
 };
 
+KURS.napisy.feed = {
+ "tytul": "Feed",
+ "przewin": "Next",
+ "slowo": "Word",
+ "pokazDef": "Show the meaning",
+ "ukryjDef": "Hide the meaning",
+ "zapisz": "Save to flashcards",
+ "zapisano": "Saved",
+ "wSlowniku": "Dictionary",
+ "ktoreSlowo": "Which word?",
+ "uzupelnij": "Fill the gap",
+ "cwiczenie": "Exercise",
+ "wskazowka": "Tip",
+ "uwaga": "Careful",
+ "blad": "Common mistake",
+ "popraw": "Show the correct sentence",
+ "ukryj": "Hide",
+ "czytanie": "Reading",
+ "dobrze": "✅ Correct!",
+ "zle": "❌ The answer is:",
+ "licznik": "Cards seen:",
+ "wszystkie": "All",
+ "odNowa": "You have seen every card for this level! Starting again, in a new order."
+};
+
 KURS.teksty = {
   A1: [
     {

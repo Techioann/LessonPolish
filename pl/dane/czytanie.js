@@ -28,6 +28,31 @@ KURS.napisy = {
   }
 };
 
+KURS.napisy.feed = {
+ "tytul": "Feed",
+ "przewin": "Dalej",
+ "slowo": "Słowo",
+ "pokazDef": "Pokaż znaczenie",
+ "ukryjDef": "Ukryj znaczenie",
+ "zapisz": "Zapisz do fiszek",
+ "zapisano": "Zapisano",
+ "wSlowniku": "Słownik",
+ "ktoreSlowo": "Które słowo?",
+ "uzupelnij": "Uzupełnij lukę",
+ "cwiczenie": "Ćwiczenie",
+ "wskazowka": "Wskazówka",
+ "uwaga": "Uwaga",
+ "blad": "Częsty błąd",
+ "popraw": "Pokaż poprawne zdanie",
+ "ukryj": "Ukryj",
+ "czytanie": "Czytanie",
+ "dobrze": "✅ Dobrze!",
+ "zle": "❌ Poprawna odpowiedź:",
+ "licznik": "Obejrzane karty:",
+ "wszystkie": "Wszystkie",
+ "odNowa": "Widziałeś wszystkie karty z tego poziomu! Zaczynamy od nowa, w innej kolejności."
+};
+
 KURS.teksty = {
   A1: [
     {

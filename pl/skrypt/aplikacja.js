@@ -309,6 +309,7 @@
       [['#/poziomy', '🎓', lekcji + ' lekcji', 'z rozmowami, tablicami i ćwiczeniami'],
         ['#/slownik', '📖', 'Słownik: ' + KURS.slownik.length + ' haseł', 'każde z objaśnieniem i przykładem'],
         ['#/gramatyka', '🧩', 'Gramatyka w kolorach', 'siedem przypadków, czasy, liczebniki'],
+        ['#/feed', '🎬', 'Feed', 'przewijaj w górę: za każdym razem nowa karta'],
         ['#/czytanie', '📚', 'Czytanie', 'krótkie teksty: kliknij słowo i dodaj je do fiszek'],
         ['#/pisanie', '✍️', 'Pisanie', 'małe zadanie na każdy dzień z listą kontrolną'],
         ['#/bledy', '⚠️', 'Częste błędy', 'najpierw zdanie błędne, potem poprawne'],
@@ -665,7 +666,7 @@
     else if (dzial === 'cwiczenia') widokCwiczenia();
     else if (dzial === 'test') widokTest();
     else if (dzial === 'postepy') widokPostepy();
-    else if (DODATKI.obsluz(dzial, czesci)) { /* czytanie, pisanie, najczęstsze błędy */ }
+    else if (FEED.obsluz(dzial) || DODATKI.obsluz(dzial, czesci)) { /* czytanie, pisanie, najczęstsze błędy */ }
     else widokBrak();
 
     var aktywny = dzial === 'poziom' || dzial === 'lekcja' ? 'poziomy' : dzial;
@@ -691,6 +692,7 @@
   };
   NAUKA.ustaw(narzedzia);
   DODATKI.ustaw(narzedzia);
+  FEED.ustaw(narzedzia);
   window.addEventListener('hashchange', pokaz);
   pokaz();
 })();
