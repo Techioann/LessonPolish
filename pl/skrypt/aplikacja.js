@@ -186,8 +186,10 @@
         var dobre = c[2].split('|').map(oczysc);
         var dobrze = dobre.indexOf(moja) >= 0;
         var tylkoOgonki = !dobrze && dobre.map(bezOgonkow).indexOf(bezOgonkow(moja)) >= 0;
-        pole.style.borderColor = dobrze ? 'var(--dobrze)' : 'var(--zle)';
-        if (dobrze) ocen(true, '✅ Bardzo dobrze!');
+        var literowka = !dobrze && !tylkoOgonki && window.DODATKI ? DODATKI.literowka(moja, dobre) : null;
+        pole.style.borderColor = dobrze || literowka ? 'var(--dobrze)' : 'var(--zle)';
+        if (literowka) ocen(true, '✅ Prawie! Uważaj na pisownię: ' + literowka);
+        else if (dobrze) ocen(true, '✅ Bardzo dobrze!');
         else if (tylkoOgonki) ocen(false, '🔎 Prawie! Sprawdź polskie znaki. Poprawnie: ' + c[2].replace(/\|/g, ' lub '));
         else ocen(false, '❌ Poprawna odpowiedź: ' + c[2].replace(/\|/g, ' lub '));
       };
@@ -307,6 +309,9 @@
       [['#/poziomy', '🎓', lekcji + ' lekcji', 'z rozmowami, tablicami i ćwiczeniami'],
         ['#/slownik', '📖', 'Słownik: ' + KURS.slownik.length + ' haseł', 'każde z objaśnieniem i przykładem'],
         ['#/gramatyka', '🧩', 'Gramatyka w kolorach', 'siedem przypadków, czasy, liczebniki'],
+        ['#/czytanie', '📚', 'Czytanie', 'krótkie teksty: kliknij słowo i dodaj je do fiszek'],
+        ['#/pisanie', '✍️', 'Pisanie', 'małe zadanie na każdy dzień z listą kontrolną'],
+        ['#/bledy', '⚠️', 'Częste błędy', 'najpierw zdanie błędne, potem poprawne'],
         ['#/cwiczenia', '🎯', 'Trening', 'fiszki, quiz słówek i odmiana']].map(function (k) {
         return '<a class="kafel" href="' + k[0] + '"><span class="ikona" aria-hidden="true">' + k[1] + '</span><strong>' + k[2] + '</strong><small>' + k[3] + '</small></a>';
       }).join('') + '</div>';
@@ -594,7 +599,7 @@
       wynik.innerHTML = '<div class="ramka"><p class="wynik">' + naglowek + '</p><p>' + e(rada) + '</p>' +
         '<div class="przewijanie"><table><thead><tr><th>Poziom</th><th>Punkty</th><th>W tym otwarte</th><th>Zaliczony? (min. 8 pkt, w tym 2 otwarte)</th></tr></thead><tbody>' + wiersze + '</tbody></table></div>' +
         '<p><small>Test sprawdza gramatykę i słownictwo. Nie ocenia rozmowy, słuchania ani dłuższego pisania, więc wynik jest orientacyjny.</small></p>' +
-        '<a class="przycisk" href="#/poziom/' + nastepny.kod.toLowerCase() + '">Przejdź do lekcji ' + nastepny.kod + '</a></div>' +
+        '<a class="przycisk" href="#/poziom/' + nastepny.kod.toLowerCase() + '">Przejdź do lekcji ' + nastepny.kod + '</a>' + DODATKI.polecone(nastepny.kod) + '</div>' +
         (bledy ? '<h2>🔎 Twoje błędy</h2><ul class="przyklady">' + bledy + '</ul>' : '');
       var znow = el('button', 'przycisk drugi', 'Rozwiąż nowy test');
       znow.type = 'button';
@@ -617,7 +622,7 @@
     tresc.innerHTML = '<h1>🏆 Twoje postępy</h1><div class="siatka">' +
       [['📚', zrobione + ' z ' + razem, 'ukończonych lekcji'], ['✅', String(postepy.dobre), 'poprawnych odpowiedzi'], ['📝', String(postepy.wszystkie), 'rozwiązanych zadań'], ['🎯', procent + '%', 'skuteczność']].map(function (k) {
         return '<div class="kafel"><span class="ikona" aria-hidden="true">' + k[0] + '</span><strong class="wynik">' + k[1] + '</strong><small>' + k[2] + '</small></div>';
-      }).join('') + '</div>' +
+      }).join('') + '</div>' + DODATKI.wykres() +
       KURS.poziomy.map(function (p) {
         return '<h3>' + p.obrazek + ' ' + p.kod + ' — ' + e(p.nazwa) + ': ' + ileZaliczonych(p) + ' z ' + p.lekcje.length + '</h3>' + pasek(ileZaliczonych(p), p.lekcje.length);
       }).join('') +
@@ -660,6 +665,7 @@
     else if (dzial === 'cwiczenia') widokCwiczenia();
     else if (dzial === 'test') widokTest();
     else if (dzial === 'postepy') widokPostepy();
+    else if (DODATKI.obsluz(dzial, czesci)) { /* czytanie, pisanie, najczęstsze błędy */ }
     else widokBrak();
 
     var aktywny = dzial === 'poziom' || dzial === 'lekcja' ? 'poziomy' : dzial;
@@ -677,11 +683,14 @@
     var otwarte = menu.classList.toggle('otwarte');
     przyciskMenu.setAttribute('aria-expanded', String(otwarte));
   };
-  NAUKA.ustaw({
+  var narzedzia = {
     el: el, e: e, potasuj: potasuj, oczysc: oczysc, polskieZnaki: polskieZnaki, blok: blok, cwiczenie: cwiczenie,
     policz: policz, zapisz: zapisz, postepy: function () { return postepy; }, znajdzPoziom: znajdzPoziom,
-    tytul: tytulKarty, brak: widokBrak, tresc: tresc
-  });
+    tytul: tytulKarty, brak: widokBrak, tresc: tresc,
+    dzis: function () { return NAUKA.dzis(); }
+  };
+  NAUKA.ustaw(narzedzia);
+  DODATKI.ustaw(narzedzia);
   window.addEventListener('hashchange', pokaz);
   pokaz();
 })();

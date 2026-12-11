@@ -166,8 +166,10 @@
         if (!moja) { info.className = 'odpowiedz'; info.textContent = 'Type an answer first.'; return; }
         var dobre = c[2].split('|').map(oczysc);
         var dobrze = dobre.indexOf(moja) >= 0;
-        pole.style.borderColor = dobrze ? 'var(--dobrze)' : 'var(--zle)';
-        if (dobrze) ocen(true, '✅ Very good!');
+        pole.style.borderColor = dobrze || (window.DODATKI && DODATKI.literowka(moja, dobre)) ? 'var(--dobrze)' : 'var(--zle)';
+        var literowka = !dobrze && window.DODATKI ? DODATKI.literowka(moja, dobre) : null;
+        if (literowka) ocen(true, '✅ Almost! Watch the spelling: ' + literowka);
+        else if (dobrze) ocen(true, '✅ Very good!');
         else ocen(false, '❌ The correct answer: ' + c[2].replace(/\|/g, ' or '));
       };
       d.appendChild(formularz);
@@ -286,6 +288,9 @@
         ['#/slownik', '📖', 'Dictionary: ' + KURS.slownik.length + ' entries', 'each with a definition and an example'],
         ['#/gramatyka', '🧩', 'Grammar in colour', 'tenses, word order, articles and more'],
         ['#/odmiana', '🧮', 'Verb tables', 'see every verb form at a glance'],
+        ['#/czytanie', '📚', 'Reading', 'short texts: click a word and add it to your flashcards'],
+        ['#/pisanie', '✍️', 'Writing', 'a small daily task with a checklist'],
+        ['#/bledy', '⚠️', 'Common mistakes', 'see the wrong sentence, then the right one'],
         ['#/cwiczenia', '🎯', 'Practice', 'flashcards, vocabulary quiz and verb drills']].map(function (k) {
         return '<a class="kafel" href="' + k[0] + '"><span class="ikona" aria-hidden="true">' + k[1] + '</span><strong>' + k[2] + '</strong><small>' + k[3] + '</small></a>';
       }).join('') + '</div>';
@@ -568,7 +573,7 @@
       wynik.innerHTML = '<div class="ramka"><p class="wynik">' + naglowek + '</p><p>' + e(rada) + '</p>' +
         '<div class="przewijanie"><table><thead><tr><th>Level</th><th>Points</th><th>Open questions</th><th>Passed? (min. 8 points, 2 open)</th></tr></thead><tbody>' + wiersze + '</tbody></table></div>' +
         '<p><small>The test checks grammar and vocabulary. It does not test speaking, listening or longer writing, so the result is only a guide.</small></p>' +
-        '<a class="przycisk" href="#/poziom/' + nastepny.kod.toLowerCase() + '">Go to the ' + nastepny.kod + ' lessons</a></div>' +
+        '<a class="przycisk" href="#/poziom/' + nastepny.kod.toLowerCase() + '">Go to the ' + nastepny.kod + ' lessons</a>' + DODATKI.polecone(nastepny.kod) + '</div>' +
         (bledy ? '<h2>🔎 Your mistakes</h2><ul class="przyklady">' + bledy + '</ul>' : '');
       var znow = el('button', 'przycisk drugi', 'Take a new test');
       znow.type = 'button';
@@ -591,7 +596,7 @@
     tresc.innerHTML = '<h1>🏆 Your progress</h1><div class="siatka">' +
       [['📚', zrobione + ' of ' + razem, 'lessons completed'], ['✅', String(postepy.dobre), 'correct answers'], ['📝', String(postepy.wszystkie), 'tasks solved'], ['🎯', procent + '%', 'accuracy']].map(function (k) {
         return '<div class="kafel"><span class="ikona" aria-hidden="true">' + k[0] + '</span><strong class="wynik">' + k[1] + '</strong><small>' + k[2] + '</small></div>';
-      }).join('') + '</div>' +
+      }).join('') + '</div>' + DODATKI.wykres() +
       KURS.poziomy.map(function (p) {
         return '<h3>' + p.obrazek + ' ' + p.kod + ' — ' + e(p.nazwa) + ': ' + ileZaliczonych(p) + ' of ' + p.lekcje.length + '</h3>' + pasek(ileZaliczonych(p), p.lekcje.length);
       }).join('') +
@@ -634,6 +639,7 @@
     else if (dzial === 'cwiczenia') widokCwiczenia();
     else if (dzial === 'test') widokTest();
     else if (dzial === 'postepy') widokPostepy();
+    else if (DODATKI.obsluz(dzial, czesci)) { /* reading, writing, common mistakes */ }
     else widokBrak();
 
     var aktywny = dzial === 'poziom' || dzial === 'lekcja' ? 'poziomy' : dzial;
@@ -651,11 +657,13 @@
     var otwarte = menu.classList.toggle('otwarte');
     przyciskMenu.setAttribute('aria-expanded', String(otwarte));
   };
-  NAUKA.ustaw({
+  var narzedzia = {
     el: el, e: e, potasuj: potasuj, oczysc: oczysc, polskieZnaki: dodatkoweZnaki, blok: blok, cwiczenie: cwiczenie,
     policz: policz, zapisz: zapisz, postepy: function () { return postepy; }, znajdzPoziom: znajdzPoziom,
-    tytul: tytulKarty, brak: widokBrak, tresc: tresc
-  });
+    tytul: tytulKarty, brak: widokBrak, tresc: tresc, dzis: function () { return NAUKA.dzis(); }
+  };
+  NAUKA.ustaw(narzedzia);
+  DODATKI.ustaw(narzedzia);
   window.addEventListener('hashchange', pokaz);
   pokaz();
 })();
