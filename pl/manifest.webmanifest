@@ -1,0 +1,14 @@
+{
+  "name": "Polski od A do Ż",
+  "short_name": "Polski A–Ż",
+  "lang": "pl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#be123c",
+  "theme_color": "#be123c",
+  "icons": [
+    { "src": "ikona-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "ikona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
