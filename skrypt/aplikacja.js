@@ -353,16 +353,7 @@
     tresc.innerHTML = '<h1>🧩 Gramatyka w kolorach</h1><h2>Siedem przypadków</h2><p>Każdy przypadek ma w całej stronie swój kolor.</p><div class="siatka">' +
       KURS.przypadki.map(function (p) {
         return '<div class="kafel" style="border-top:8px solid var(--' + p[0] + ')"><span class="odznaka" style="background:var(--' + p[0] + ');color:#fff">' + p[0] + '</span><strong>' + p[1] + ' — ' + p[2] + '</strong><small>' + e(p[3]) + '</small><small><em>' + e(p[4]) + '</em></small></div>';
-      }).join('') + '</div><h2>Tablice odmiany</h2><div class="filtry"><label for="wzor">Wybierz wzór: </label><select id="wzor" class="pole">' +
-      KURS.wzory.map(function (w, i) { return '<option value="' + i + '">' + w.obrazek + ' ' + e(w.nazwa) + '</option>'; }).join('') + '</select></div><div id="tablica"></div>';
-    var wybor = document.getElementById('wzor');
-    function rysuj() {
-      var w = KURS.wzory[wybor.value];
-      document.getElementById('tablica').innerHTML = tabela('Odmiana: ' + w.nazwa, ['Przypadek', 'Nazwa i pytania', 'Liczba pojedyncza', 'Liczba mnoga'],
-        KURS.przypadki.map(function (p, i) { return [p[0], p[1] + ' (' + p[2] + ')', w.lp[i], w.lm[i]]; }), 'przypadki');
-    }
-    wybor.onchange = rysuj;
-    rysuj();
+      }).join('') + '</div><div class="ramka"><h2>🧮 Tablice odmiany</h2><p>Kolorowe tablice z przykładami w zdaniach. Możesz zakryć formy i sprawdzić się.</p><a class="przycisk" href="#/odmiana">Otwórz tablice odmiany</a></div>';
     KURS.gramatyka.forEach(function (t) {
       tresc.appendChild(el('h2', '', t.obrazek + ' ' + e(t.tytul)));
       t.bloki.forEach(function (b) { tresc.appendChild(blok(b)); });
@@ -664,6 +655,7 @@
     else if (dzial === 'lekcja') NAUKA.lekcja(czesci[1], czesci[2]);
     else if (dzial === 'powtorki') NAUKA.powtorki();
     else if (dzial === 'gramatyka') widokGramatyka();
+    else if (dzial === 'odmiana') ODMIANA.widok(tresc, tytulKarty);
     else if (dzial === 'slownik') widokSlownik();
     else if (dzial === 'cwiczenia') widokCwiczenia();
     else if (dzial === 'test') widokTest();

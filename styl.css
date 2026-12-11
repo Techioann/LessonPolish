@@ -250,3 +250,47 @@ ul.przyklady li { padding: 8px 14px; border-left: 4px solid var(--akcent); backg
 }
 @keyframes puls { 50% { transform: scale(1.09); } }
 @keyframes wejscie { from { transform: scale(.85); opacity: .4; } }
+
+/* ---------- tablice odmiany ---------- */
+.odm-wybor { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.odm-wybor button {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 78px; padding: 8px 10px;
+  background: var(--karta); color: var(--tekst); border: 2px solid var(--linia); border-radius: 14px; font: inherit; font-size: .9rem; cursor: pointer;
+}
+.odm-wybor button .odm-emoji { font-size: 1.7rem; line-height: 1.2; }
+.odm-wybor button.aktywny { border-color: var(--akcent); background: var(--akcent-jasny); font-weight: 700; }
+.odm-pasek { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+.odm-liczba { display: flex; border: 2px solid var(--linia); border-radius: 99px; overflow: hidden; background: var(--karta); }
+.odm-liczba button { border: 0; background: transparent; color: var(--tekst); font: inherit; padding: 9px 16px; cursor: pointer; }
+.odm-liczba button.aktywny { background: var(--akcent); color: #fff; font-weight: 700; }
+.odm-karta { background: var(--karta); border: 1px solid var(--linia); border-radius: 20px; box-shadow: var(--cien); overflow: hidden; }
+.odm-glowa { display: flex; align-items: center; gap: 14px; padding: 16px 18px; background: var(--akcent-jasny); }
+.odm-glowa h2 { margin: 0; font-size: 1.3rem; }
+.odm-glowa small { color: var(--szary); }
+.odm-duzy { font-size: 3rem; line-height: 1; }
+.odm-wiersz { display: flex; gap: 14px; align-items: center; padding: 12px 16px; border-top: 1px solid var(--linia); border-left: 8px solid var(--k); }
+.odm-nazwa { display: flex; gap: 10px; align-items: center; width: 190px; flex: 0 0 190px; }
+.odm-nazwa strong { display: block; line-height: 1.2; }
+.odm-nazwa small, .odm-cichy { color: var(--szary); font-size: .85rem; }
+.odm-odznaka { display: inline-block; min-width: 2.2em; text-align: center; padding: 3px 8px; border-radius: 99px; background: var(--k); color: #fff; font-weight: 800; font-size: .85rem; }
+.odm-tresc { min-width: 0; flex: 1; }
+.odm-forma { display: block; border: 0; background: transparent; color: inherit; font: inherit; font-size: 1.6rem; font-weight: 700; padding: 0; text-align: left; cursor: default; overflow-wrap: anywhere; }
+.pien { color: var(--szary); }
+.kon { color: var(--k, var(--akcent)); border-bottom: 3px solid var(--k, var(--akcent)); }
+.lub { color: var(--szary); font-weight: 400; }
+.odm-zdanie { margin-top: 2px; font-size: 1rem; }
+.odm-zdanie mark { background: transparent; color: var(--k); font-weight: 800; }
+.odm-uwaga { margin: 0; padding: 12px 18px; border-top: 1px solid var(--linia); color: var(--szary); }
+.odm-karta.zakryte .odm-forma:not(.odkryta) { filter: blur(9px); cursor: pointer; }
+.odm-karta.zakryte .odm-forma:not(.odkryta) ~ .odm-zdanie { visibility: hidden; }
+.odm-karta.zakryte .odm-forma { cursor: pointer; }
+.odm-macierz th, .odm-macierz td { white-space: nowrap; text-align: center; font-weight: 600; }
+.odm-macierz thead th { font-size: .85rem; }
+.odm-macierz tbody th { text-align: left; position: sticky; left: 0; background: var(--karta); border-left: 7px solid var(--k); }
+@media (max-width: 600px) {
+  .odm-wiersz { gap: 10px; padding: 10px 12px; }
+  .odm-nazwa { flex-direction: column; align-items: flex-start; gap: 2px; width: 100px; flex: 0 0 100px; }
+  .odm-nazwa small { font-size: .78rem; }
+  .odm-forma { font-size: 1.4rem; }
+  .odm-zdanie { font-size: .92rem; }
+}
