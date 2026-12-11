@@ -353,3 +353,16 @@ a.opcja { text-decoration: none; display: inline-block; }
 .feed-dalej { background: none; border: 0; color: var(--akcent); font-weight: 700; padding: 8px; margin-left: auto; cursor: pointer; }
 .feed-def { font-size: 1.05rem; margin: 0; }
 .feed .opcja.dobra, .feed .opcja.zla { font-weight: 700; }
+
+/* ---------- Feed na pełnym ekranie ---------- */
+body.feed-pelny { overflow: hidden; }
+body.feed-pelny .stopka, body.feed-pelny .feed-tytul { display: none; }
+body.feed-pelny main { max-width: none; padding: 0; }
+body.feed-pelny .feed-poziomy { flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding: 6px 10px; margin: 0; scrollbar-width: none; }
+body.feed-pelny .feed-poziomy .opcja { padding: 4px 12px; white-space: nowrap; flex: 0 0 auto; }
+body.feed-pelny .feed-licznik { margin: 0; padding: 0 12px 4px; font-size: .8rem; }
+body.feed-pelny .feed { border-radius: 0; min-height: 0; }
+body.feed-pelny .feed-karta { border-radius: 0; border-left: 0; border-right: 0; margin-bottom: 0; box-shadow: none; padding: 14px 18px calc(14px + env(safe-area-inset-bottom)); }
+body.feed-pelny .feed-emoji { font-size: 5.5rem; }
+body.feed-pelny .feed-duze { font-size: 2.4rem; }
+body.feed-pelny .feed-pytanie { font-size: 1.35rem; }

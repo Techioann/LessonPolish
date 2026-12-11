@@ -269,6 +269,19 @@ window.FEED = (function () {
     });
     return rzad;
   }
+  /* the feed fills the screen down to the bottom edge */
+  function dopasuj() {
+    if (!kontener || !document.body.classList.contains('feed-pelny')) return;
+    var gora = kontener.getBoundingClientRect().top + window.pageYOffset;
+    kontener.style.height = Math.max(300, window.innerHeight - gora) + 'px';
+  }
+  function zamknij() {
+    if (location.hash.indexOf('#/feed') === 0) return;
+    document.body.classList.remove('feed-pelny');
+    window.removeEventListener('hashchange', zamknij);
+    window.removeEventListener('resize', dopasuj);
+    kontener = null;
+  }
   function otworz() {
     var tresc = N.tresc;
     tresc.innerHTML = '';
@@ -280,7 +293,14 @@ window.FEED = (function () {
     kontener.setAttribute('tabindex', '0');
     lista = kontener;
     tresc.appendChild(kontener);
+    document.body.classList.add('feed-pelny');
+    window.scrollTo(0, 0);
+    window.addEventListener('resize', dopasuj);
+    window.addEventListener('hashchange', zamknij);
+    dopasuj();
     dodajWiele(5);
+    dopasuj();
+    setTimeout(dopasuj, 300);
     var wczytuje = false;
     kontener.addEventListener('scroll', function () {
       if (wczytuje) return;
