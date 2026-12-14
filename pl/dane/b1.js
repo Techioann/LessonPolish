@@ -15,8 +15,9 @@ KURS.dodajPoziom({
       cwiczenia: [
         ['u', 'Gdybym miała czas, ___ ci. (pomóc, kobieta)', 'pomogłabym'],
         ['w', 'Czy ___ pan otworzyć okno?', 'mógłby', 'mogłaby', 'mogliby'],
-        ['w', 'Zdanie z radą to:', 'Powinieneś więcej spać.', 'Wczoraj spałem.', 'Śpię osiem godzin.'],
-        ['z', 'Chciałbym zamieszkać nad morzem.']
+        ['w', 'Rada z „by” (tryb przypuszczający):', 'Na twoim miejscu spałbym więcej.', 'Wczoraj spałem dłużej.', 'Śpię osiem godzin.'],
+        ['z', 'Chciałbym zamieszkać nad morzem.'],
+        ['u', 'Gdybyś miał czas, ___ ze mną do kina? (pójść, ty, mężczyzna)', 'poszedłbyś']
       ]
     },
     {
@@ -79,7 +80,8 @@ KURS.dodajPoziom({
         ['w', 'Nie poszłam do pracy, ___ byłam chora.', 'ponieważ', 'chociaż', 'żeby'],
         ['w', '___ był zmęczony, nie poszedł spać.', 'Chociaż', 'Ponieważ', 'Więc'],
         ['w', 'Wstaję wcześnie, ___ zdążyć na pociąg.', 'żeby', 'bo', 'ale'],
-        ['w', 'Gdzie jest błąd w przecinku?', 'Mimo, że padało, wyszliśmy.', 'Wiem, że masz rację.', 'Chcę pić, bo jest gorąco.']
+        ['w', 'Gdzie jest błąd w przecinku?', 'Mimo, że padało, wyszliśmy.', 'Wiem, że masz rację.', 'Chcę pić, bo jest gorąco.'],
+        ['w', 'Było zimno, ___ włożyłam kurtkę.', 'więc', 'chociaż', 'żeby']
       ]
     },
     {
@@ -94,7 +96,8 @@ KURS.dodajPoziom({
         ['u', 'To jest miasto, w ___ się urodziłam. (które)', 'którym'],
         ['w', 'Pani, ___ mieszka obok, ma trzy koty.', 'która', 'który', 'którą'],
         ['w', 'To kolega, ___ pożyczyłem rower.', 'któremu', 'który', 'którego'],
-        ['w', 'Turyści, ___ przyjechali wczoraj, zwiedzają zamek.', 'którzy', 'które', 'których']
+        ['w', 'Turyści, ___ przyjechali wczoraj, zwiedzają zamek.', 'którzy', 'które', 'których'],
+        ['u', 'To jest książka, ___ długo szukałem. (która)', 'której']
       ]
     },
     {
@@ -108,7 +111,8 @@ KURS.dodajPoziom({
         ['w', 'Płatny czas wolny to:', 'urlop', 'awans', 'etat'],
         ['u', 'Mój tata jest ___. (nauczyciel)', 'nauczycielem'],
         ['w', 'Człowiek, który przychodzi na czas, jest:', 'punktualny', 'samodzielny', 'ambitny'],
-        ['pary', [['awans', 'wyższe stanowisko'], ['pensja', 'pieniądze co miesiąc'], ['urlop', 'odpoczynek od pracy'], ['etat', 'stałe miejsce pracy']]]
+        ['pary', [['awans', 'wyższe stanowisko'], ['pensja', 'pieniądze co miesiąc'], ['urlop', 'odpoczynek od pracy'], ['etat', 'stałe miejsce pracy']]],
+        ['w', 'Dokument z opisem twojej nauki i pracy to:', 'życiorys', 'pensja', 'etat']
       ]
     },
     {
@@ -123,7 +127,8 @@ KURS.dodajPoziom({
         ['w', 'Formalne zakończenie listu:', 'Z poważaniem', 'Buziaki', 'Na razie'],
         ['u', 'Zwracam się z ___ o wydanie zaświadczenia. (prośba)', 'prośbą'],
         ['w', 'Formalny początek:', 'Szanowna Pani,', 'Hej!', 'Siema,'],
-        ['z', 'Uprzejmie proszę o szybką odpowiedź.']
+        ['z', 'Uprzejmie proszę o szybką odpowiedź.'],
+        ['w', '„Szanowny Panie” piszemy w liście formalnym do:', 'mężczyzny', 'przyjaciółki', 'dziecka']
       ]
     },
     {
@@ -134,10 +139,11 @@ KURS.dodajPoziom({
         ['w', 'Przedrostek często łączy się z przyimkiem: wejść do, wyjść z, przejść przez, podejść do, odejść od.']
       ],
       cwiczenia: [
-        ['w', 'Samolot właśnie ___ z lotniska.', 'odleciał', 'przyleciał do', 'wleciał'],
+        ['w', 'Samolot właśnie ___ z lotniska i leci do Paryża.', 'odleciał', 'przyleciał', 'wleciał'],
         ['u', 'Musimy przejść ___ ulicę.', 'przez'],
         ['w', 'Wchodzimy ___ sklepu.', 'do', 'z', 'od'],
-        ['pary', [['wejść', 'do środka'], ['wyjść', 'na zewnątrz'], ['obejść', 'dookoła'], ['odejść', 'dalej od czegoś']]]
+        ['pary', [['wejść', 'do środka'], ['wyjść', 'na zewnątrz'], ['obejść', 'dookoła'], ['odejść', 'dalej od czegoś']]],
+        ['w', 'Zgubiłem klucze i nie mogę ___ do domu.', 'wejść', 'wyjść', 'odejść']
       ]
     },
     {
@@ -151,7 +157,8 @@ KURS.dodajPoziom({
         ['w', 'Tajny ciąg znaków to:', 'hasło', 'konto', 'plik'],
         ['u', 'Aby wejść na konto, podaj nazwę użytkownika i tajne ___.', 'hasło'],
         ['w', 'Skasować to inaczej:', 'usunąć', 'udostępnić', 'pobrać'],
-        ['z', 'Sprawdzam pocztę każdego ranka.']
+        ['z', 'Sprawdzam pocztę każdego ranka.'],
+        ['w', 'Ściągnąć plik z internetu to:', 'pobrać', 'usunąć', 'udostępnić']
       ]
     }
   ]

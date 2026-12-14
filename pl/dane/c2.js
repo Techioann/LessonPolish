@@ -14,7 +14,9 @@ KURS.dodajPoziom({
       cwiczenia: [
         ['pary', [['białogłowa', 'kobieta'], ['azali', 'czy'], ['frasunek', 'zmartwienie'], ['kmieć', 'chłop']]],
         ['w', 'Archaizm to:', 'element języka, który wyszedł z użycia', 'zupełnie nowe słowo', 'wyraz gwarowy zawsze'],
-        ['w', '„Mądrej głowie dość dwie słowie” zachowuje ślad:', 'liczby podwójnej', 'strony biernej', 'wołacza']
+        ['w', '„Mądrej głowie dość dwie słowie” zachowuje ślad:', 'liczby podwójnej', 'strony biernej', 'wołacza'],
+        ['w', '„Waćpan” to dawna forma zwracania się do:', 'mężczyzny', 'kobiety', 'dziecka'],
+        ['w', '„Niewiasta” to dawne słowo na:', 'kobietę', 'dziewczynkę', 'królową']
       ]
     },
     {
@@ -28,7 +30,9 @@ KURS.dodajPoziom({
       cwiczenia: [
         ['w', '„Pyry” to:', 'ziemniaki', 'kapcie', 'buraki'],
         ['w', 'Gdzie mówią „na pole” zamiast „na dwór”?', 'w Małopolsce', 'na Pomorzu', 'na Mazowszu'],
-        ['w', '„Baca” to:', 'gospodarz pasterski w górach', 'rodzaj sera', 'dawny urzędnik']
+        ['w', '„Baca” to:', 'gospodarz pasterski w górach', 'rodzaj sera', 'dawny urzędnik'],
+        ['w', '„Szneka z glancem” to po poznańsku:', 'słodka bułka z lukrem', 'buty z klamrą', 'tramwaj'],
+        ['w', 'Na Śląsku „gryfnie” znaczy:', 'ładnie', 'źle', 'szybko']
       ]
     },
     {
@@ -69,7 +73,9 @@ KURS.dodajPoziom({
       cwiczenia: [
         ['w', '„On nie grzeszy pracowitością” znaczy:', 'jest leniwy', 'jest bardzo pracowity', 'nie popełnia grzechów'],
         ['w', 'Eufemizm to:', 'łagodne zastępcze wyrażenie', 'przesada', 'dosłowny cytat'],
-        ['w', '„Nie najgorzej” to:', 'litota', 'archaizm', 'anafora']
+        ['w', '„Nie najgorzej” to:', 'litota', 'archaizm', 'anafora'],
+        ['w', '„Ależ ty jesteś punktualny!” do kogoś spóźnionego o godzinę to:', 'ironia', 'komplement', 'zwykłe pytanie'],
+        ['w', '„Odszedł od nas” zamiast „umarł” to:', 'eufemizm', 'hiperbola', 'archaizm']
       ]
     },
     {
@@ -82,7 +88,9 @@ KURS.dodajPoziom({
       cwiczenia: [
         ['pary', [['etos', 'wiarygodność mówcy'], ['patos', 'emocje'], ['logos', 'logika i fakty']]],
         ['w', '„Nie słuchajcie go, on się nawet źle ubiera” to:', 'atak na osobę', 'argument logiczny', 'teza'],
-        ['z', 'Dziękuję Państwu za uwagę.']
+        ['z', 'Dziękuję Państwu za uwagę.'],
+        ['w', 'Pytanie, na które mówca nie czeka na odpowiedź, to pytanie:', 'retoryczne', 'zamknięte', 'egzaminacyjne'],
+        ['u', '„Szanowni ___!” – tak zaczynamy przemówienie do słuchaczy.', 'Państwo|państwo']
       ]
     },
     {
@@ -96,7 +104,8 @@ KURS.dodajPoziom({
         ['w', 'Poprawnie:', 'liczba studentów', 'ilość studentów', 'ilość studenta'],
         ['u', 'Celem niniejszej ___ jest analiza języka reklamy.', 'pracy'],
         ['w', 'Zwrot wprowadzający wniosek:', 'Na tej podstawie można stwierdzić, że', 'Przyjęto założenie, że', 'Celem pracy jest'],
-        ['z', 'Zagadnienie to wymaga dalszych badań.']
+        ['z', 'Zagadnienie to wymaga dalszych badań.'],
+        ['w', 'W pracy naukowej unikamy:', 'potocznych słów', 'przypisów', 'bibliografii']
       ]
     },
     {
@@ -109,7 +118,9 @@ KURS.dodajPoziom({
       cwiczenia: [
         ['w', 'Najlepsza wersja:', 'Sprawdziliśmy dokumenty.', 'Dokonaliśmy sprawdzenia dokumentów.', 'Zostało przez nas dokonane sprawdzenie dokumentów.'],
         ['w', '„W chwili obecnej” najlepiej zastąpić słowem:', 'teraz', 'kiedyś', 'niebawem'],
-        ['u', 'Zamiast „posiadam brata” powiemy: „___ brata”.', 'mam']
+        ['u', 'Zamiast „posiadam brata” powiemy: „___ brata”.', 'mam'],
+        ['w', 'Najlepsza wersja:', 'Firma zwiększyła zyski.', 'Firma dokonała zwiększenia zysków.', 'Zostało przez firmę dokonane zwiększenie zysków.'],
+        ['w', '„Cofnąć się do tyłu” to błąd, bo:', '„cofnąć się” już znaczy „do tyłu”', 'brakuje przecinka', 'to zły czas']
       ]
     },
     {
@@ -122,7 +133,8 @@ KURS.dodajPoziom({
         ['u', 'Nie od razu ___ zbudowano.', 'Kraków'],
         ['u', 'Lepszy wróbel w garści niż ___ na dachu.', 'gołąb'],
         ['w', '„Gdzie kucharek sześć…” — dokończ:', 'tam nie ma co jeść', 'tam jest wielka uczta', 'tam zupa najlepsza'],
-        ['u', 'W marcu jak w ___.', 'garncu']
+        ['u', 'W marcu jak w ___.', 'garncu'],
+        ['w', '„Kto pod kim dołki kopie…” — dokończ:', 'ten sam w nie wpada', 'ten dużo zarabia', 'ten szybko biega']
       ]
     },
     {
@@ -135,7 +147,8 @@ KURS.dodajPoziom({
         ['w', '___ dobrze Kraków.', 'Znam', 'Wiem', 'Umiem'],
         ['w', '___, o której zaczyna się koncert.', 'Wiem', 'Znam', 'Umiem'],
         ['w', 'Godny zaufania opiekun to w tradycyjnym znaczeniu opiekun:', 'spolegliwy', 'dywagacyjny', 'destrukcyjny'],
-        ['w', 'Dywagacje to:', 'rozważania odbiegające od tematu', 'zniszczenia', 'zakupy']
+        ['w', 'Dywagacje to:', 'rozważania odbiegające od tematu', 'zniszczenia', 'zakupy'],
+        ['w', '___ grać na gitarze.', 'Umiem', 'Znam', 'Wiem']
       ]
     }
   ]

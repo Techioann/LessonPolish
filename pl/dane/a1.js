@@ -21,7 +21,8 @@ KURS.dodajPoziom({
         ['w', 'Jest wieczór. Wchodzisz do sklepu. Co mówisz?', 'Dobry wieczór!', 'Dobranoc!', 'Cześć, stary!'],
         ['w', 'Ktoś mówi: „Dziękuję”. Odpowiadasz:', 'Proszę.', 'Przepraszam.', 'Do widzenia.'],
         ['u', 'Idziesz spać. Mówisz: ___.', 'dobranoc'],
-        ['pary', [['Cześć', 'do kolegi'], ['Dzień dobry', 'do nauczyciela rano'], ['Dobranoc', 'przed snem'], ['Przepraszam', 'po błędzie']]]
+        ['pary', [['Cześć', 'do kolegi'], ['Dzień dobry', 'do nauczyciela rano'], ['Dobranoc', 'przed snem'], ['Przepraszam', 'po błędzie']]],
+        ['w', 'Spotykasz panią profesor po południu. Co mówisz?', 'Dzień dobry!', 'Cześć!', 'Dobranoc!']
       ]
     },
     {
@@ -194,7 +195,8 @@ KURS.dodajPoziom({
         ['w', '___ sukienka', 'niebieska', 'niebieski', 'niebieskie'],
         ['w', '___ okno', 'duże', 'duży', 'duża'],
         ['w', 'Przeciwieństwo słowa „nowy” to:', 'stary', 'mały', 'tani'],
-        ['pary', [['duży', 'mały'], ['ciepły', 'zimny'], ['drogi', 'tani'], ['długi', 'krótki'], ['dobry', 'zły']]]
+        ['pary', [['duży', 'mały'], ['ciepły', 'zimny'], ['drogi', 'tani'], ['długi', 'krótki'], ['dobry', 'zły']]],
+        ['z', 'Mój nowy samochód jest czerwony.']
       ]
     },
     {

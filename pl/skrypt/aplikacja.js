@@ -36,12 +36,28 @@
   }
 
   /* ---------- postępy ---------- */
-  function pustePostepy() { return { lekcje: {}, dobre: 0, wszystkie: 0, gwiazdki: {}, powtorki: {}, bledy: [], dni: {}, calosc: false }; }
+  function pustePostepy() { return { lekcje: {}, dobre: 0, wszystkie: 0, gwiazdki: {}, powtorki: {}, bledy: [], dni: {}, calosc: false, kolejnosc: KURS.kolejnosc ? KURS.kolejnosc.wersja : 1 }; }
   var postepy = pustePostepy();
   try {
     var zapis = JSON.parse(localStorage.getItem(KLUCZ));
-    if (zapis && zapis.lekcje) Object.keys(zapis).forEach(function (k) { postepy[k] = zapis[k]; });
+    if (zapis && zapis.lekcje) { postepy.kolejnosc = 1; Object.keys(zapis).forEach(function (k) { postepy[k] = zapis[k]; }); }
   } catch (blad) { /* brak zapisu — zaczynamy od zera */ }
+  /* nowa kolejność lekcji: przenosimy zaliczone lekcje i gwiazdki pod nowe numery (raz) */
+  (function () {
+    var k = KURS.kolejnosc;
+    if (!k || (postepy.kolejnosc || 1) >= k.wersja) return;
+    ['lekcje', 'gwiazdki'].forEach(function (pole) {
+      var stare = postepy[pole] || {}, nowe = {};
+      Object.keys(stare).forEach(function (klucz) {
+        var m = klucz.match(/^([A-C][12])-(\d+)$/), perm = m && k[m[1]];
+        if (!perm) { nowe[klucz] = stare[klucz]; return; }
+        nowe[m[1] + '-' + perm.indexOf(+m[2])] = stare[klucz];
+      });
+      postepy[pole] = nowe;
+    });
+    postepy.kolejnosc = k.wersja;
+    zapisz();
+  })();
   function zapisz() {
     try { localStorage.setItem(KLUCZ, JSON.stringify(postepy)); } catch (blad) { /* przeglądarka nie pozwala zapisywać */ }
   }
@@ -127,15 +143,49 @@
     if (!dobrze) postepy.bledy = postepy.bledy.concat([c]).slice(-40);
   }
 
+  /* ---------- „Dlaczego?” — wyjaśnienia do ćwiczeń z lekcji (dane/dlaczego.js) ---------- */
+  var mapaPowodow = null;
+  function kluczCwiczenia(c) { return c[0] === 'pary' ? 'pary|' + JSON.stringify(c[1]) : c[0] + '|' + c[1] + '|' + (c[2] || ''); }
+  function powodDla(c) {
+    if (!mapaPowodow) {
+      mapaPowodow = {};
+      var D = KURS.dlaczego || {};
+      KURS.poziomy.forEach(function (p) {
+        p.lekcje.forEach(function (l) {
+          var w = D[l.tytul];
+          if (w) l.cwiczenia.forEach(function (x, i) { if (w[i]) mapaPowodow[kluczCwiczenia(x)] = w[i]; });
+        });
+      });
+    }
+    var w = mapaPowodow[kluczCwiczenia(c)];
+    if (!w) return null;
+    return typeof w === 'string' ? { p: w, z: {} } : { p: w[0], z: w[1] || {} };
+  }
+  /* ramka po błędzie: twój wybór, poprawna odpowiedź, wyjaśnienie (wszystko jako zwykły tekst) */
+  function ramkaDlaczego(twoj, dobry, powod) {
+    var d = el('div', 'mapa-dlaczego', '<b>🔍 Dlaczego to błąd?</b>');
+    [['❌', 'Twój wybór:', twoj], ['✅', 'Poprawnie:', dobry], ['💡', 'Wyjaśnienie:', powod]].forEach(function (w) {
+      if (w[2]) d.appendChild(el('p', '', w[0] + ' <span>' + w[1] + '</span> ' + e(w[2])));
+    });
+    return d;
+  }
+  function ramkaPowodu(powod) { return el('p', 'mapa-powod', '💡 ' + e(powod)); }
+
   /* poOdpowiedzi(czyDobrze) wywoływane jest tylko raz — przy pierwszej próbie. */
   function cwiczenie(c, nr, poOdpowiedzi) {
     var d = el('div', 'cwiczenie');
     var info = el('div', 'odpowiedz');
     info.setAttribute('aria-live', 'polite');
     var ocenione = false;
-    function ocen(dobrze, tekst) {
+    var powod = powodDla(c);
+    var wyjasnienie = el('div', 'wyjasnienie-cw');
+    /* dodatek: ramka „Dlaczego?” po błędzie albo krótkie „💡” po dobrej odpowiedzi */
+    function ocen(dobrze, tekst, twoj, dobry) {
       info.className = 'odpowiedz ' + (dobrze ? 'dobra' : 'zla');
       info.textContent = tekst;
+      wyjasnienie.innerHTML = '';
+      if (powod && dobrze) wyjasnienie.appendChild(ramkaPowodu(powod.p));
+      else if (powod) wyjasnienie.appendChild(ramkaDlaczego(twoj, dobry, (twoj && powod.z[twoj] ? powod.z[twoj] + ' ' : '') + powod.p));
       if (!ocenione) {
         ocenione = true;
         zeszyt(c, dobrze);
@@ -158,7 +208,7 @@
             if (x.textContent === c[2]) x.classList.add('dobra');
           });
           if (!dobrze) p.classList.add('zla');
-          ocen(dobrze, dobrze ? '✅ Świetnie!' : '❌ Poprawna odpowiedź: ' + c[2]);
+          ocen(dobrze, dobrze ? '✅ Świetnie!' : '❌ Poprawna odpowiedź: ' + c[2], o, c[2]);
         };
         opcje.appendChild(p);
       });
@@ -190,8 +240,8 @@
         pole.style.borderColor = dobrze || literowka ? 'var(--dobrze)' : 'var(--zle)';
         if (literowka) ocen(true, '✅ Prawie! Uważaj na pisownię: ' + literowka);
         else if (dobrze) ocen(true, '✅ Bardzo dobrze!');
-        else if (tylkoOgonki) ocen(false, '🔎 Prawie! Sprawdź polskie znaki. Poprawnie: ' + c[2].replace(/\|/g, ' lub '));
-        else ocen(false, '❌ Poprawna odpowiedź: ' + c[2].replace(/\|/g, ' lub '));
+        else if (tylkoOgonki) ocen(false, '🔎 Prawie! Sprawdź polskie znaki. Poprawnie: ' + c[2].replace(/\|/g, ' lub '), pole.value.trim(), c[2].replace(/\|/g, ' lub '));
+        else ocen(false, '❌ Poprawna odpowiedź: ' + c[2].replace(/\|/g, ' lub '), pole.value.trim(), c[2].replace(/\|/g, ' lub '));
       };
       d.appendChild(formularz);
       d.appendChild(znaki);
@@ -216,7 +266,7 @@
           if (!zapas.children.length) {
             var moje = Array.prototype.map.call(ulozone.children, function (x) { return x.textContent; }).join(' ');
             if (warianty.indexOf(moje) >= 0) ocen(true, '✅ Doskonale: ' + moje);
-            else ocen(false, '❌ Wzorcowe zdanie: ' + wzorcowe + ' (kliknij słowo, aby je cofnąć i spróbować ponownie)');
+            else ocen(false, '❌ Wzorcowe zdanie: ' + wzorcowe + ' (kliknij słowo, aby je cofnąć i spróbować ponownie)', moje, wzorcowe);
           }
         };
         zapas.appendChild(p);
@@ -251,12 +301,17 @@
             [wybrany, p].forEach(function (x) { x.classList.remove('wybrana'); x.classList.add('dobra'); x.disabled = true; });
             wybrany = null;
             zostalo--;
+            if (!zostalo) wyjasnienie.innerHTML = '';
             if (!zostalo) ocen(!pomylki, pomylki ? '✅ Wszystko połączone. Liczba pomyłek: ' + pomylki : '✅ Bezbłędnie!');
           } else {
             pomylki++;
             wybrany.classList.add('zla');
             info.className = 'odpowiedz zla';
             info.textContent = '❌ To nie ta para. Spróbuj jeszcze raz.';
+            /* wyjaśnienie: do czego naprawdę pasuje kliknięte słowo z prawej */
+            var wlasciwa = c[1].filter(function (x) { return x[1] === para[1]; })[0];
+            wyjasnienie.innerHTML = '';
+            wyjasnienie.appendChild(ramkaDlaczego(wybrany.textContent + ' → ' + para[1], '„' + para[1] + '” pasuje do: „' + wlasciwa[0] + '”', ''));
           }
         };
         prawa.appendChild(p);
@@ -267,6 +322,7 @@
     }
 
     d.appendChild(info);
+    d.appendChild(wyjasnienie);
     return d;
   }
 

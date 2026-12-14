@@ -350,18 +350,38 @@ window.NAUKA = (function () {
         panel.innerHTML = '';
         zrobione = 0; dobre = 0;
         wynik.textContent = N.postepy().lekcje[klucz] ? '✅ Ta lekcja jest już ukończona. Możesz ją powtórzyć.' : 'Rozwiąż wszystkie ćwiczenia, aby ukończyć lekcję (co najmniej 60% poprawnie).';
+        var bledne = [];
         l.cwiczenia.forEach(function (c, n) {
           panel.appendChild(N.cwiczenie(c, n + 1, function (ok) {
             zrobione++;
-            if (ok) dobre++;
+            if (ok) dobre++; else bledne.push(c);
             if (zrobione !== l.cwiczenia.length) return;
             var zdane = dobre / zrobione >= 0.6;
             if (zdane) { N.postepy().lekcje[klucz] = true; N.zapisz(); odswiez(); }
             wynik.innerHTML = '<span class="wynik">' + (zdane ? '🎉 Lekcja ukończona!' : '💪 Spróbuj jeszcze raz.') + ' Wynik: ' + dobre + ' z ' + zrobione + '</span><br>';
-            if (!zdane) wynik.appendChild(guzik('przycisk', 'Powtórz ćwiczenia', start));
+            if (bledne.length) wynik.appendChild(guzik('przycisk', '🔁 Popraw błędne (' + bledne.length + ')', function () { poprawka(bledne); }));
+            if (!zdane) wynik.appendChild(guzik('przycisk drugi', 'Powtórz wszystkie ćwiczenia', start));
           }));
         });
         panel.appendChild(wynik);
+      }
+      /* druga szansa: tylko ćwiczenia z błędem — z wyjaśnieniem „Dlaczego?” po każdej odpowiedzi */
+      function poprawka(lista) {
+        panel.innerHTML = '';
+        panel.appendChild(N.el('h2', '', '🔁 Popraw błędy'));
+        panel.appendChild(N.el('p', 'wskazowka', 'Te ćwiczenia sprawiły ci kłopot. Przeczytaj wyjaśnienie i spróbuj jeszcze raz.'));
+        var znow = 0, teraz = 0, koniec = N.el('div', 'ramka');
+        lista.forEach(function (c, n) {
+          panel.appendChild(N.cwiczenie(c, n + 1, function (ok) {
+            znow++;
+            if (ok) teraz++;
+            if (znow !== lista.length) return;
+            koniec.innerHTML = '<span class="wynik">' + (teraz === lista.length ? '🎉 Wszystko poprawione!' : '💪 Poprawione: ' + teraz + ' z ' + lista.length) + '</span><br>';
+            koniec.appendChild(guzik('przycisk', 'Wróć do ćwiczeń lekcji', start));
+          }));
+        });
+        panel.appendChild(koniec);
+        panel.scrollIntoView();
       }
       start();
     });

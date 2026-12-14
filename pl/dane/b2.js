@@ -32,7 +32,8 @@ KURS.dodajPoziom({
         ['w', 'Dziecko, które śpi, to …', 'śpiące dziecko', 'spane dziecko', 'śpiąc dziecko'],
         ['u', 'Pies, który szczeka → ___ pies', 'szczekający'],
         ['w', 'Okno, które wybito:', 'wybite okno', 'wybijające okno', 'wybiwszy okno'],
-        ['w', 'Poprawna pisownia:', 'niepalący', 'nie palący', 'nie-palący']
+        ['w', 'Poprawna pisownia:', 'niepalący', 'nie palący', 'nie-palący'],
+        ['u', 'Samochód, który umyto → ___ samochód', 'umyty']
       ]
     },
     {
@@ -47,7 +48,8 @@ KURS.dodajPoziom({
         ['u', 'Śpiewać: ___ pod prysznicem, nie słyszał dzwonka.', 'śpiewając'],
         ['w', 'Które zdanie jest poprawne?', 'Wychodząc z domu, zamknąłem drzwi.', 'Wychodząc z domu, zaczął padać deszcz.', 'Patrząc przez okno, góry były piękne.'],
         ['w', '„Skończywszy pracę, poszedł do domu” znaczy:', 'najpierw skończył, potem poszedł', 'szedł i pracował', 'nie skończył pracy'],
-        ['w', 'Imiesłów uprzedni od „zrobić”:', 'zrobiwszy', 'robiąc', 'zrobiony']
+        ['w', 'Imiesłów uprzedni od „zrobić”:', 'zrobiwszy', 'robiąc', 'zrobiony'],
+        ['u', 'Wrócić: ___ do domu, zjadł kolację. (imiesłów uprzedni)', 'wróciwszy']
       ]
     },
     {
@@ -62,7 +64,8 @@ KURS.dodajPoziom({
         ['u', 'Zakaz ___. (palić)', 'palenia'],
         ['u', 'Lubię ___. (gotować)', 'gotowanie'],
         ['w', 'Rzeczownik od „myć”:', 'mycie', 'mytość', 'myjący'],
-        ['z', 'Karmienie zwierząt jest zabronione.']
+        ['z', 'Karmienie zwierząt jest zabronione.'],
+        ['w', 'Rzeczownik od „czytać”:', 'czytanie', 'czytający', 'czytalność']
       ]
     },
     {
@@ -76,7 +79,8 @@ KURS.dodajPoziom({
         ['u', 'Wczoraj ___ nową wystawę. (otworzyć, forma bezosobowa)', 'otwarto|otworzono'],
         ['w', 'W bibliotece nie ___ głośno rozmawiać.', 'wolno', 'jest wolny', 'wolni'],
         ['w', 'Z okna ___ morze.', 'widać', 'widzi się to', 'widziany'],
-        ['u', 'Zbudowano nową ___. (droga)', 'drogę']
+        ['u', 'Zbudowano nową ___. (droga)', 'drogę'],
+        ['w', 'W tej szkole ___ po polsku.', 'mówi się', 'mówimy się', 'mówiono się']
       ]
     },
     {
@@ -90,7 +94,8 @@ KURS.dodajPoziom({
         ['w', 'Tata powiedział: „Posprzątaj”. To znaczy: Tata powiedział, …', 'żebym posprzątał', 'że posprzątaj', 'czy posprzątam'],
         ['w', 'Ewa zapytała: „Masz czas?”. Ewa zapytała, …', 'czy mam czas', 'że mam czas', 'żebym miał czas'],
         ['w', '„Nie zrobiłem tego” — on …', 'zaprzeczył', 'przyznał', 'zapewnił, że zrobił'],
-        ['u', 'Lekarz poradził mi, ___ więcej pił.', 'żebym']
+        ['u', 'Lekarz poradził mi, ___ więcej pił.', 'żebym'],
+        ['w', 'Marek powiedział: „Jestem zmęczony”. Marek powiedział, …', 'że jest zmęczony', 'że jestem zmęczony', 'czy jest zmęczony']
       ]
     },
     {
@@ -104,7 +109,8 @@ KURS.dodajPoziom({
         ['w', 'Czekałem ___ godziny.', 'półtorej', 'półtora', 'półtorą'],
         ['w', 'Suka urodziła ___ szczeniąt.', 'pięcioro', 'pięciu', 'pięciorga'],
         ['w', 'Minęło ___ roku.', 'półtora', 'półtorej', 'jeden i pół z'],
-        ['u', 'Państwo Kowalscy mają ___ dzieci. (2)', 'dwoje']
+        ['u', 'Państwo Kowalscy mają ___ dzieci. (2)', 'dwoje'],
+        ['w', '1/2 to:', 'jedna druga', 'jeden dwa', 'jedno drugie']
       ]
     },
     {
@@ -118,7 +124,8 @@ KURS.dodajPoziom({
         ['pary', [['bułka z masłem', 'coś łatwego'], ['lać wodę', 'mówić bez treści'], ['trzymać kciuki', 'życzyć powodzenia'], ['robić z igły widły', 'przesadzać'], ['przełamać lody', 'ośmielić się nawzajem']]],
         ['u', 'Nie kupuj kota w ___.', 'worku'],
         ['u', 'Spadł z deszczu pod ___.', 'rynnę'],
-        ['w', 'Ktoś, kto „ma muchy w nosie”, jest:', 'w złym humorze', 'przeziębiony', 'bardzo wesoły']
+        ['w', 'Ktoś, kto „ma muchy w nosie”, jest:', 'w złym humorze', 'przeziębiony', 'bardzo wesoły'],
+        ['w', '„Rzucać grochem o ścianę” znaczy:', 'mówić na próżno', 'gotować zupę', 'sprzątać kuchnię']
       ]
     },
     {
@@ -132,7 +139,8 @@ KURS.dodajPoziom({
         ['w', 'Zwrot na zakończenie:', 'Reasumując,', 'Po pierwsze,', 'Na przykład'],
         ['w', 'Teza to:', 'zdanie, którego będziemy bronić', 'przykład z życia', 'podpis autora'],
         ['u', 'Z jednej strony…, z ___ strony…', 'drugiej'],
-        ['z', 'Moim zdaniem to dobry pomysł.']
+        ['z', 'Moim zdaniem to dobry pomysł.'],
+        ['w', 'Zwrot wprowadzający kontrargument:', 'Z drugiej jednak strony,', 'Po pierwsze,', 'Reasumując,']
       ]
     },
     {
@@ -146,7 +154,8 @@ KURS.dodajPoziom({
         ['u', 'Dzięki twojej ___ zdążyłem. (pomoc)', 'pomocy'],
         ['u', 'Szkoła jest zamknięta z powodu ___. (remont)', 'remontu'],
         ['w', 'Pomoc bez zapłaty to:', 'wolontariat', 'samorząd', 'etat'],
-        ['w', 'Wbrew ___ wygraliśmy.', 'prognozom', 'prognoz', 'prognozami']
+        ['w', 'Wbrew ___ wygraliśmy.', 'prognozom', 'prognoz', 'prognozami'],
+        ['w', 'Musimy segregować ___.', 'śmieci', 'śmieciami', 'śmieciom']
       ]
     }
   ]

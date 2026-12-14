@@ -31,9 +31,10 @@ KURS.dodajPoziom({
       ],
       cwiczenia: [
         ['w', 'Codziennie ___ gazetę.', 'czytam', 'przeczytam', 'przeczytałem'],
-        ['w', 'W końcu ___ to zadanie!', 'zrobiłem', 'robiłem', 'robiłam długo'],
+        ['w', 'Po trzech godzinach w końcu ___ to zadanie!', 'zrobiłem', 'robiłem', 'zrobić'],
         ['pary', [['robić', 'zrobić'], ['brać', 'wziąć'], ['mówić', 'powiedzieć'], ['pić', 'wypić'], ['kupować', 'kupić']]],
-        ['w', 'Jutro na pewno ___ do ciebie.', 'zadzwonię', 'dzwoniłem', 'dzwonić']
+        ['w', 'Jutro na pewno ___ do ciebie.', 'zadzwonię', 'dzwoniłem', 'dzwonić'],
+        ['u', 'Wczoraj ___ list i wysłałem go. (napisać, ja, mężczyzna)', 'napisałem']
       ]
     },
     {
@@ -48,7 +49,8 @@ KURS.dodajPoziom({
         ['w', 'Jutro ___ cały dzień.', 'będę odpoczywać', 'będę odpocząć', 'odpoczęłam'],
         ['u', 'My ___ czytać. (być, czas przyszły)', 'będziemy'],
         ['w', 'Które zdanie jest błędne?', 'Będę napisać list.', 'Napiszę list.', 'Będę pisać list.'],
-        ['z', 'Jutro będziemy oglądać film.']
+        ['z', 'Jutro będziemy oglądać film.'],
+        ['u', 'Jutro ___ do babci. (pojechać, ja)', 'pojadę']
       ]
     },
     {
@@ -110,7 +112,8 @@ KURS.dodajPoziom({
         ['u', 'Mój dom jest ___ niż twój. (duży)', 'większy'],
         ['u', 'Śpiewasz ___ ode mnie. (dobrze)', 'lepiej'],
         ['w', 'Stopień najwyższy od „zły” to:', 'najgorszy', 'najzlejszy', 'najbardziej zły'],
-        ['w', 'Kasia jest wyższa od …', 'Oli', 'Ola', 'Olę']
+        ['w', 'Kasia jest wyższa od …', 'Oli', 'Ola', 'Olę'],
+        ['z', 'Ten film jest ciekawszy niż książka.']
       ]
     },
     {
@@ -125,7 +128,8 @@ KURS.dodajPoziom({
         ['u', '___ tę książkę! (przeczytać, ty)', 'przeczytaj'],
         ['u', '___ grzeczni! (być, wy)', 'bądźcie'],
         ['w', 'Nie ___ okna!', 'otwieraj', 'otwórz', 'otworzysz'],
-        ['w', 'Grzecznie do starszej pani:', 'Proszę usiąść.', 'Siadaj!', 'Usiądź, ty!']
+        ['w', 'Grzecznie do starszej pani:', 'Proszę usiąść.', 'Siadaj!', 'Usiądź, ty!'],
+        ['u', '___ mi, proszę! (pomóc, ty)', 'pomóż']
       ]
     },
     {
@@ -140,7 +144,8 @@ KURS.dodajPoziom({
         ['w', '___ mnie nogi.', 'Bolą', 'Boli', 'Bolimy'],
         ['u', 'Mam ___. (gorączka)', 'gorączkę'],
         ['w', 'Czym słyszymy?', 'uchem', 'okiem', 'nosem'],
-        ['z', 'Od wczoraj boli mnie brzuch.|Od wczoraj mnie boli brzuch.']
+        ['z', 'Od wczoraj boli mnie brzuch.|Od wczoraj mnie boli brzuch.'],
+        ['w', 'Źle się czuję. Idę do …', 'lekarza', 'lekarz', 'lekarzem']
       ]
     },
     {
@@ -155,7 +160,8 @@ KURS.dodajPoziom({
         ['w', '5 …', 'złotych', 'złote', 'złoty'],
         ['w', '3 …', 'złote', 'złotych', 'złoty'],
         ['w', '„Spodnie” to rzeczownik tylko w liczbie …', 'mnogiej', 'pojedynczej', 'obu liczbach'],
-        ['u', 'Czy mogę przymierzyć tę ___? (koszula)', 'koszulę']
+        ['u', 'Czy mogę przymierzyć tę ___? (koszula)', 'koszulę'],
+        ['z', 'Ile kosztuje ta kurtka?']
       ]
     },
     {
@@ -167,10 +173,11 @@ KURS.dodajPoziom({
         ['d', [['🧍', 'Pasażer', 'Poproszę bilet do Wrocławia na dziesiątą.'], ['👩‍💼', 'Kasjerka', 'W jedną stronę czy w obie?'], ['🧍', 'Pasażer', 'W obie. Z którego peronu odjeżdża pociąg?'], ['👩‍💼', 'Kasjerka', 'Z drugiego.']]]
       ],
       cwiczenia: [
-        ['w', 'Codziennie ___ do szkoły.', 'chodzę', 'idę teraz', 'poszedłem'],
+        ['w', 'Codziennie ___ do szkoły.', 'chodzę', 'pójdę', 'poszedłem'],
         ['w', 'Spójrz! Marek ___ do nas.', 'idzie', 'chodzi', 'chodził'],
         ['w', 'Samolot ___ nad miastem w stronę morza.', 'leci', 'jedzie', 'płynie'],
-        ['pary', [['iść', 'chodzić'], ['jechać', 'jeździć'], ['płynąć', 'pływać'], ['nieść', 'nosić']]]
+        ['pary', [['iść', 'chodzić'], ['jechać', 'jeździć'], ['płynąć', 'pływać'], ['nieść', 'nosić']]],
+        ['u', 'Często ___ na rowerze. (jeździć, ja)', 'jeżdżę']
       ]
     },
     {
@@ -185,7 +192,8 @@ KURS.dodajPoziom({
         ['w', 'Gdy pada deszcz, bierzemy:', 'parasol', 'okulary słoneczne', 'sanki'],
         ['u', 'Jesteśmy nad ___. (morze)', 'morzem'],
         ['u', 'Spacerujemy w ___. (las)', 'lesie'],
-        ['z', 'Jutro będzie padać śnieg.']
+        ['z', 'Jutro będzie padać śnieg.'],
+        ['w', 'Zimą często pada …', 'śnieg', 'śniegu', 'śniegiem']
       ]
     }
   ]

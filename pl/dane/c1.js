@@ -14,7 +14,8 @@ KURS.dodajPoziom({
         ['w', '„W nawiązaniu do pisma z dnia 3 maja” to styl:', 'urzędowy', 'potoczny', 'artystyczny'],
         ['w', 'Neutralny odpowiednik słowa „kasa” (potocznie):', 'pieniądze', 'forsa', 'szmal'],
         ['w', 'Cecha stylu naukowego:', 'posługiwanie się terminami', 'dużo wykrzyknień', 'zdrobnienia'],
-        ['pary', [['potoczny', 'rozmowa z kolegą'], ['urzędowy', 'podanie'], ['naukowy', 'rozprawa doktorska'], ['artystyczny', 'wiersz']]]
+        ['pary', [['potoczny', 'rozmowa z kolegą'], ['urzędowy', 'podanie'], ['naukowy', 'rozprawa doktorska'], ['artystyczny', 'wiersz']]],
+        ['w', 'Słowo „spoko” należy do stylu:', 'potocznego', 'urzędowego', 'naukowego']
       ]
     },
     {
@@ -29,7 +30,8 @@ KURS.dodajPoziom({
         ['w', 'Miejsce, gdzie się pływa, to:', 'pływalnia', 'pływak', 'pływność'],
         ['u', 'Nazwa cechy od „mądry”: ___', 'mądrość'],
         ['u', 'Dać za dużo soli: ___', 'przesolić'],
-        ['w', '„Psisko” to:', 'zgrubienie od „pies”', 'zdrobnienie od „pies”', 'młody pies']
+        ['w', '„Psisko” to:', 'zgrubienie od „pies”', 'zdrobnienie od „pies”', 'młody pies'],
+        ['u', 'Mały dom (zdrobnienie): ___', 'domek']
       ]
     },
     {
@@ -44,7 +46,8 @@ KURS.dodajPoziom({
         ['w', 'Odpowiedź na pytanie „Kto rozbił szklankę?”:', 'Szklankę rozbił Adam.', 'Adam rozbił szklankę.', 'Rozbił Adam szklankę?'],
         ['w', 'Poprawne zdanie:', 'Wydaje mi się, że masz rację.', 'Mi się wydaje, że masz rację.', 'Się mi wydaje, że masz rację.'],
         ['w', 'Nazwa typu to:', 'koszula flanelowa', 'flanelowa ładna koszula', 'koszula ładna'],
-        ['z', 'Język polski jest piękny.']
+        ['z', 'Język polski jest piękny.'],
+        ['w', 'Słówko „się” nie powinno stać …', 'na początku zdania', 'w środku zdania', 'po czasowniku']
       ]
     },
     {
@@ -58,7 +61,8 @@ KURS.dodajPoziom({
         ['w', 'Poprawna interpunkcja:', 'Wiem, że to prawda.', 'Wiem że, to prawda.', 'Wiem że to, prawda.'],
         ['w', 'Poprawna interpunkcja:', 'Tomku, zadzwoń do mnie.', 'Tomku zadzwoń, do mnie.', 'Tomku zadzwoń do, mnie.'],
         ['w', 'Poprawna interpunkcja:', 'Przyszedł i usiadł.', 'Przyszedł, i usiadł.', 'Przyszedł i, usiadł.'],
-        ['w', 'Który znak zapowiada wyliczenie?', 'dwukropek', 'średnik', 'wielokropek']
+        ['w', 'Który znak zapowiada wyliczenie?', 'dwukropek', 'średnik', 'wielokropek'],
+        ['w', 'Poprawna interpunkcja:', 'Kupiłem chleb, masło i ser.', 'Kupiłem chleb, masło, i ser.', 'Kupiłem, chleb masło i ser.']
       ]
     },
     {
@@ -70,7 +74,9 @@ KURS.dodajPoziom({
       cwiczenia: [
         ['pary', [['pięta Achillesa', 'słaby punkt'], ['syzyfowa praca', 'trud bez efektu'], ['hiobowa wieść', 'bardzo zła nowina'], ['jabłko niezgody', 'powód sporu'], ['umywać ręce', 'unikać odpowiedzialności']]],
         ['u', 'W tym pokoju jest istna stajnia ___.', 'Augiasza'],
-        ['w', '„Koń trojański” oznacza:', 'podstęp', 'szybkiego konia', 'wielką siłę']
+        ['w', '„Koń trojański” oznacza:', 'podstęp', 'szybkiego konia', 'wielką siłę'],
+        ['w', '„Węzeł gordyjski” to:', 'bardzo trudny problem', 'rodzaj liny', 'stary zamek'],
+        ['w', '„Puszka Pandory” to:', 'źródło wielu nieszczęść', 'skarbonka', 'prezent urodzinowy']
       ]
     },
     {
@@ -85,7 +91,8 @@ KURS.dodajPoziom({
         ['w', 'List do pana …', 'Nowaka', 'Nowak', 'Nowakowi'],
         ['w', 'List do pani …', 'Nowak', 'Nowaka', 'Nowakiem'],
         ['u', 'Pomnik Tadeusza ___. (Kościuszko)', 'Kościuszki'],
-        ['w', 'Odwiedzili nas państwo …', 'Kowalscy', 'Kowalskie', 'Kowalski']
+        ['w', 'Odwiedzili nas państwo …', 'Kowalscy', 'Kowalskie', 'Kowalski'],
+        ['u', 'Rozmawiałem z panem ___. (Kowalski)', 'Kowalskim']
       ]
     },
     {
@@ -100,7 +107,8 @@ KURS.dodajPoziom({
         ['w', 'Poprawnie:', 'w dwa tysiące dziesiątym roku', 'w dwutysięcznym dziesiątym roku', 'w dwa tysiące dziesięć roku'],
         ['u', 'Skrót od „między innymi”: ___', 'm.in.'],
         ['w', 'Który skrót piszemy bez kropki (w mianowniku)?', 'dr', 'prof', 'itp'],
-        ['w', 'XV w. to:', 'piętnasty wiek', 'pięćdziesiąty wiek', 'piąty wiek']
+        ['w', 'XV w. to:', 'piętnasty wiek', 'pięćdziesiąty wiek', 'piąty wiek'],
+        ['u', 'Skrót od „i tak dalej”: ___', 'itd.']
       ]
     },
     {
@@ -113,7 +121,8 @@ KURS.dodajPoziom({
         ['w', '„Wiatr gwizdał wesoło” to:', 'personifikacja', 'porównanie', 'oksymoron'],
         ['w', '„Żywy trup” to:', 'oksymoron', 'epitet stały', 'anafora'],
         ['w', '„Silny jak tur” to:', 'porównanie', 'onomatopeja', 'pytanie retoryczne'],
-        ['pary', [['epitet', 'zielona łąka'], ['porównanie', 'biały jak mleko'], ['onomatopeja', 'chlup'], ['hiperbola', 'rzeki łez']]]
+        ['pary', [['epitet', 'zielona łąka'], ['porównanie', 'biały jak mleko'], ['onomatopeja', 'chlup'], ['hiperbola', 'rzeki łez']]],
+        ['w', 'Powtórzenie tego samego słowa na początku kolejnych wersów to:', 'anafora', 'epitet', 'porównanie']
       ]
     },
     {
@@ -127,7 +136,8 @@ KURS.dodajPoziom({
         ['w', 'Pismo ze sprzeciwem wobec decyzji to:', 'odwołanie', 'podanie', 'oświadczenie'],
         ['w', 'Które wyrażenie jest poprawne?', 'w maju', 'w miesiącu maju', 'w okresie czasu maja'],
         ['u', 'Odwołuję się ___ decyzji dyrektora.', 'od'],
-        ['w', 'Błąd typu „masło maślane” to:', 'cofnąć się do tyłu', 'wrócić do domu', 'iść naprzód']
+        ['w', 'Błąd typu „masło maślane” to:', 'cofnąć się do tyłu', 'wrócić do domu', 'iść naprzód'],
+        ['w', 'Pismo z prośbą do urzędu to:', 'podanie', 'odwołanie', 'życiorys']
       ]
     },
     {
@@ -141,7 +151,8 @@ KURS.dodajPoziom({
         ['w', '„Bynajmniej” znaczy:', 'wcale nie', 'co najmniej', 'na pewno tak'],
         ['w', 'Skuteczna metoda to metoda:', 'efektywna', 'efektowna', 'adopcyjna'],
         ['u', '___ błąd (robić → precyzyjnie, bezokolicznik)', 'popełniać|popełnić'],
-        ['w', 'Mówić długo i z patosem:', 'perorować', 'szeptać', 'napomknąć']
+        ['w', 'Mówić długo i z patosem:', 'perorować', 'szeptać', 'napomknąć'],
+        ['w', '„Notabene” znaczy:', 'nawiasem mówiąc', 'na pewno', 'niestety']
       ]
     }
   ]
