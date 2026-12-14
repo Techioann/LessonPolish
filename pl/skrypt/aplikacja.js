@@ -660,7 +660,7 @@
     else if (dzial === 'poziom') NAUKA.mapaPoziomu(czesci[1]);
     else if (dzial === 'lekcja') NAUKA.lekcja(czesci[1], czesci[2]);
     else if (dzial === 'powtorki') NAUKA.powtorki();
-    else if (dzial === 'gramatyka') widokGramatyka();
+    else if (dzial === 'gramatyka') MAPA.pokaz(czesci);
     else if (dzial === 'odmiana') ODMIANA.widok(tresc, tytulKarty);
     else if (dzial === 'slownik') widokSlownik();
     else if (dzial === 'cwiczenia') widokCwiczenia();
@@ -693,6 +693,7 @@
   NAUKA.ustaw(narzedzia);
   DODATKI.ustaw(narzedzia);
   FEED.ustaw(narzedzia);
+  MAPA.ustaw(narzedzia);
   window.addEventListener('hashchange', pokaz);
   pokaz();
 })();

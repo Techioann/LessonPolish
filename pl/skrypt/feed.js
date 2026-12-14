@@ -51,6 +51,8 @@ window.FEED = (function () {
         });
       });
     });
+    /* Polish site only: quick case questions from the grammar map */
+    if (KURS.mapa && KURS.mapa.rzad) KURS.mapa.rzad.forEach(function (r, i) { dodaj('g' + i, 'przypadek', '', r); });
     return lista;
   }
 
@@ -82,7 +84,7 @@ window.FEED = (function () {
       k.reset = true;
     }
     /* first the kind of card (weighted, never the same twice in a row), then a random card of that kind */
-    var wagi = { slowo: 2, opis: 1.5, luka: 1.5, cwiczenie: 2.5, wskazowka: 1, blad: 1, czytanie: 1 }, grupy = {};
+    var wagi = { przypadek: 1.5, slowo: 2, opis: 1.5, luka: 1.5, cwiczenie: 2.5, wskazowka: 1, blad: 1, czytanie: 1 }, grupy = {};
     k.forEach(function (x) { (grupy[x.typ] = grupy[x.typ] || []).push(x); });
     var typy = Object.keys(grupy);
     if (typy.length > 1) typy = typy.filter(function (t) { return t !== ostatniTyp; });
@@ -223,6 +225,14 @@ window.FEED = (function () {
       odkryj(btn, odp, T().popraw, T().ukryj);
       s.cialo.appendChild(btn);
       s.cialo.appendChild(odp);
+      return s;
+    },
+    przypadek: function (z) {
+      var r = z.d, s = karta('przypadek', '🎨 ' + T().przypadek, '', [T().doMapy, '#/gramatyka/przypadki']);
+      var zdanie = N.e(r[1]).replace(/\{([^}]+)\}/, '<mark class="mapa-slowo" style="--kolor:var(--akcent)">$1</mark>');
+      s.cialo.innerHTML = '<span class="mapa-podpowiedz">' + N.e(r[0]) + '</span><p class="feed-pytanie">' + zdanie + '</p><p class="feed-male">' + N.e(T().jakiPrzypadek) + '</p>';
+      var dobry = KURS.mapa.przypadki.filter(function (p) { return p.kod === r[2]; })[0];
+      opcje(s.cialo, dobry.nazwa, KURS.mapa.przypadki.filter(function (p) { return p !== dobry; }).map(function (p) { return p.nazwa; }));
       return s;
     },
     czytanie: function (z) {
