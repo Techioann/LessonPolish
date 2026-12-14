@@ -151,12 +151,21 @@ window.FEED = (function () {
         info.className = 'odpowiedz ' + (ok ? 'dobra' : 'zla');
         info.textContent = ok ? T().dobrze : T().zle + ' ' + poprawna;
         N.policz(ok);
-        if (poOdpowiedzi) poOdpowiedzi(ok);
+        if (poOdpowiedzi) poOdpowiedzi(ok, t);
       };
       wiersz.appendChild(b);
     });
     cialo.appendChild(wiersz);
     cialo.appendChild(info);
+  }
+  /* explanation box shown after a wrong answer */
+  function ramkaDlaczego(cialo, html) {
+    var d = N.el('div', 'mapa-dlaczego', '<b>🔍 ' + N.e(T().dlaczego) + '</b>' + html);
+    cialo.appendChild(d);
+  }
+  function hasloOd(slowo) {
+    for (var i = 0; i < KURS.slownik.length; i++) if (KURS.slownik[i].haslo === slowo) return KURS.slownik[i];
+    return null;
   }
   function innychSlow(h, ile, klucz) {
     var kandydaci = KURS.slownik.filter(function (x) { return x !== h && x.czesc === h.czesc && x.haslo !== h.haslo; });
@@ -194,7 +203,14 @@ window.FEED = (function () {
     opis: function (z) {
       var h = z.d, s = karta('opis', '🧠 ' + T().ktoreSlowo, h.poziom, null);
       s.cialo.innerHTML = '<div class="feed-emoji" aria-hidden="true">' + h.obrazek + '</div><p class="feed-pytanie">„' + N.e(h.definicja) + '”</p>';
-      opcje(s.cialo, h.haslo, innychSlow(h, 3, function (x) { return x.haslo; }), function () { s.cialo.appendChild(doFiszek(h.haslo, h.obrazek, h.definicja)); });
+      opcje(s.cialo, h.haslo, innychSlow(h, 3, function (x) { return x.haslo; }), function (ok, wybrane) {
+        if (!ok) {
+          var w = hasloOd(wybrane);
+          ramkaDlaczego(s.cialo, (w ? '<p>❌ „' + N.e(w.haslo) + '” ' + N.e(T().znaczy) + ': ' + N.e(w.definicja) + '</p>' : '') +
+            '<p>✅ „' + N.e(h.haslo) + '” ' + N.e(T().znaczy) + ': ' + N.e(h.definicja) + '</p>');
+        }
+        s.cialo.appendChild(doFiszek(h.haslo, h.obrazek, h.definicja));
+      });
       return s;
     },
     luka: function (z) {
@@ -202,7 +218,9 @@ window.FEED = (function () {
       var czesci = l.czesci.slice();
       czesci[l.i] = czesci[l.i].replace(l.forma, '______');
       s.cialo.innerHTML = '<div class="feed-emoji" aria-hidden="true">' + h.obrazek + '</div><p class="feed-pytanie">' + N.e(czesci.join('')) + '</p>';
-      opcje(s.cialo, l.forma, innychFormy(h, l.forma, 2));
+      opcje(s.cialo, l.forma, innychFormy(h, l.forma, 2), function (ok) {
+        if (!ok) ramkaDlaczego(s.cialo, '<p>✅ „' + N.e(l.forma) + '” ' + N.e(T().pasuje) + ' (' + N.e(h.haslo) + ' – ' + N.e(h.definicja) + ').</p><p>„' + N.e(h.przyklad) + '”</p>');
+      });
       return s;
     },
     cwiczenie: function (z) {
@@ -232,7 +250,12 @@ window.FEED = (function () {
       var zdanie = N.e(r[1]).replace(/\{([^}]+)\}/, '<mark class="mapa-slowo" style="--kolor:var(--akcent)">$1</mark>');
       s.cialo.innerHTML = '<span class="mapa-podpowiedz">' + N.e(r[0]) + '</span><p class="feed-pytanie">' + zdanie + '</p><p class="feed-male">' + N.e(T().jakiPrzypadek) + '</p>';
       var dobry = KURS.mapa.przypadki.filter(function (p) { return p.kod === r[2]; })[0];
-      opcje(s.cialo, dobry.nazwa, KURS.mapa.przypadki.filter(function (p) { return p !== dobry; }).map(function (p) { return p.nazwa; }));
+      opcje(s.cialo, dobry.nazwa, KURS.mapa.przypadki.filter(function (p) { return p !== dobry; }).map(function (p) { return p.nazwa; }), function (ok, wybrane) {
+        var powod = window.MAPA && MAPA.powodRzad ? MAPA.powodRzad(r) : '';
+        if (ok) { if (powod) s.cialo.appendChild(N.el('p', 'mapa-powod', '💡 ' + powod)); return; }
+        var twoj = KURS.mapa.przypadki.filter(function (p) { return p.nazwa === wybrane; })[0];
+        ramkaDlaczego(s.cialo, '<p>❌ ' + N.e(twoj.nazwa) + ' (' + N.e(twoj.pytania) + ') – ' + N.e(twoj.kiedy[0]) + '</p><p>💡 ' + powod + '</p>');
+      });
       return s;
     },
     czytanie: function (z) {

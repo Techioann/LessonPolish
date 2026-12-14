@@ -30,6 +30,9 @@ KURS.napisy = {
 
 KURS.napisy.feed = {
  "tytul": "Feed",
+ "dlaczego": "Why is it wrong?",
+ "znaczy": "means",
+ "pasuje": "fits here",
  "przewin": "Next",
  "slowo": "Word",
  "pokazDef": "Show the meaning",

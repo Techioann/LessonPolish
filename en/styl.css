@@ -366,3 +366,9 @@ body.feed-pelny .feed-karta { border-radius: 0; border-left: 0; border-right: 0;
 body.feed-pelny .feed-emoji { font-size: 5.5rem; }
 body.feed-pelny .feed-duze { font-size: 2.4rem; }
 body.feed-pelny .feed-pytanie { font-size: 1.35rem; }
+.mapa-dlaczego { background: var(--zle-tlo); border: 2px solid var(--zle); border-radius: 14px; padding: 10px 14px; margin: 8px 0; text-align: left; }
+.mapa-dlaczego > b { display: block; color: var(--zle); margin-bottom: 4px; }
+.mapa-dlaczego p { margin: 5px 0; line-height: 1.45; }
+.mapa-dlaczego span { color: var(--szary); font-size: .85rem; display: block; font-weight: 700; }
+.mapa-powod { background: var(--dobrze-tlo); border-radius: 12px; padding: 8px 12px; text-align: left; }
+.panel .mapa-dol .mapa-dlaczego { max-height: 45vh; overflow-y: auto; }

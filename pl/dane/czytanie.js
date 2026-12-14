@@ -30,6 +30,9 @@ KURS.napisy = {
 
 KURS.napisy.feed = {
  "tytul": "Feed",
+ "dlaczego": "Dlaczego to błąd?",
+ "znaczy": "znaczy",
+ "pasuje": "pasuje tutaj",
  "przypadek": "Jaki przypadek?",
  "doMapy": "7 przypadków",
  "jakiPrzypadek": "W jakim przypadku jest zaznaczone słowo?",
