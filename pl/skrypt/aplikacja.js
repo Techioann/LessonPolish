@@ -36,12 +36,18 @@
   }
 
   /* ---------- postępy ---------- */
-  function pustePostepy() { return { lekcje: {}, dobre: 0, wszystkie: 0, gwiazdki: {}, powtorki: {}, bledy: [], dni: {}, calosc: false, kolejnosc: KURS.kolejnosc ? KURS.kolejnosc.wersja : 1 }; }
+  function pustePostepy() { return { lekcje: {}, dobre: 0, wszystkie: 0, gwiazdki: {}, powtorki: {}, bledy: [], gram: {}, dni: {}, calosc: false, kolejnosc: KURS.kolejnosc ? KURS.kolejnosc.wersja : 1 }; }
   var postepy = pustePostepy();
   try {
     var zapis = JSON.parse(localStorage.getItem(KLUCZ));
     if (zapis && zapis.lekcje) { postepy.kolejnosc = 1; Object.keys(zapis).forEach(function (k) { postepy[k] = zapis[k]; }); }
   } catch (blad) { /* brak zapisu — zaczynamy od zera */ }
+  /* powtórki gramatyki: stare błędy z zeszytu wchodzą do harmonogramu (raz) */
+  if (!postepy.gram) {
+    postepy.gram = {};
+    (postepy.bledy || []).forEach(function (c) { postepy.gram[JSON.stringify(c)] = { c: c, p: 1, k: NAUKA_DZIS() }; });
+  }
+  function NAUKA_DZIS() { return Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000); }
   /* nowa kolejność lekcji: przenosimy zaliczone lekcje i gwiazdki pod nowe numery (raz) */
   (function () {
     var k = KURS.kolejnosc;
@@ -140,7 +146,15 @@
   function zeszyt(c, dobrze) {
     var klucz = JSON.stringify(c);
     postepy.bledy = postepy.bledy.filter(function (x) { return JSON.stringify(x) !== klucz; });
-    if (!dobrze) postepy.bledy = postepy.bledy.concat([c]).slice(-40);
+    if (!dobrze) postepy.bledy = postepy.bledy.concat([c]).slice(-200);
+    /* powtórki w czasie: zły wynik → wraca jutro; dobry wynik → coraz później, po 35 dniach znika */
+    var odstepy = [0, 1, 3, 7, 16, 35], dzien = NAUKA.dzis(), g = postepy.gram[klucz];
+    if (!dobrze) postepy.gram[klucz] = { c: c, p: 1, k: dzien + 1 };
+    else if (g) {
+      g.p++;
+      if (g.p >= odstepy.length) delete postepy.gram[klucz];
+      else g.k = dzien + odstepy[g.p];
+    }
   }
 
   /* ---------- „Dlaczego?” — wyjaśnienia do ćwiczeń z lekcji (dane/dlaczego.js) ---------- */
@@ -157,7 +171,7 @@
         });
       });
     }
-    var w = mapaPowodow[kluczCwiczenia(c)];
+    var w = mapaPowodow[kluczCwiczenia(c)] || (typeof c[3] === 'string' && c[3].indexOf('z:') === 0 ? mapaPowodow[c[3].slice(2)] : null);
     if (!w) return null;
     return typeof w === 'string' ? { p: w, z: {} } : { p: w[0], z: w[1] || {} };
   }
@@ -345,10 +359,10 @@
   function seria() {
     var d = NAUKA.dzis(), dzisiaj = postepy.dni[d] || 0, ile = 0;
     for (var x = dzisiaj ? d : d - 1; postepy.dni[x]; x--) ile++;
-    var czeka = NAUKA.doPowtorki().length;
+    var czeka = NAUKA.doPowtorki().length + NAUKA.doGramatyki().length;
     return '<div class="siatka"><div class="kafel"><span class="ikona" aria-hidden="true">🔥</span><strong>Seria dni: ' + ile + '</strong><small>Ucz się codziennie, aby rosła.</small></div>' +
       '<div class="kafel"><span class="ikona" aria-hidden="true">🎯</span><strong>Cel na dziś: ' + Math.min(dzisiaj, 20) + ' z 20 zadań</strong>' + pasek(Math.min(dzisiaj, 20), 20) + '</div>' +
-      '<a class="kafel" href="#/powtorki"><span class="ikona" aria-hidden="true">🔁</span><strong>Słówka do powtórki: ' + czeka + '</strong><small>Zeszyt błędów: ' + postepy.bledy.length + '</small></a></div>';
+      '<a class="kafel" href="#/powtorki"><span class="ikona" aria-hidden="true">🔁</span><strong>Powtórki na dziś: ' + czeka + '</strong><small>Zeszyt błędów: ' + postepy.bledy.length + '</small></a></div>';
   }
 
   function widokStart() {
@@ -696,6 +710,32 @@
       zapisz();
       pokaz();
     };
+    var kopia = el('div', 'ramka', '<h3>💾 Kopia postępów</h3><p>Zapisz postępy do pliku. Gdy wyczyścisz przeglądarkę albo zmienisz telefon, wczytasz je z powrotem.</p>');
+    var zapiszKopie = el('button', 'przycisk', 'Zapisz kopię do pliku');
+    zapiszKopie.type = 'button';
+    zapiszKopie.onclick = function () {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(postepy)], { type: 'application/json' }));
+      a.download = 'polski-postepy-' + new Date().toISOString().slice(0, 10) + '.json';
+      document.body.appendChild(a); a.click(); a.remove();
+    };
+    var wczytajPole = el('input'); wczytajPole.type = 'file'; wczytajPole.accept = '.json,application/json'; wczytajPole.hidden = true;
+    var wczytajGuzik = el('button', 'przycisk drugi', 'Wczytaj kopię z pliku');
+    wczytajGuzik.type = 'button';
+    wczytajGuzik.onclick = function () { wczytajPole.click(); };
+    var komunikat = el('p', 'odpowiedz', '');
+    wczytajPole.onchange = function () {
+      var plik = wczytajPole.files[0];
+      if (!plik) return;
+      var r = new FileReader();
+      r.onload = function () {
+        try { JSON.parse(r.result); if (!confirm('Wczytanie kopii zastąpi obecne postępy. Kontynuować?')) return; narzedzia.wczytaj(r.result); location.reload(); }
+        catch (blad) { komunikat.className = 'odpowiedz zla'; komunikat.textContent = '❌ To nie jest poprawny plik z kopią postępów.'; }
+      };
+      r.readAsText(plik);
+    };
+    kopia.appendChild(zapiszKopie); kopia.appendChild(document.createTextNode(' ')); kopia.appendChild(wczytajGuzik); kopia.appendChild(wczytajPole); kopia.appendChild(komunikat);
+    tresc.appendChild(kopia);
     tresc.appendChild(zeruj);
   }
 
@@ -744,7 +784,9 @@
     el: el, e: e, potasuj: potasuj, oczysc: oczysc, polskieZnaki: polskieZnaki, blok: blok, cwiczenie: cwiczenie,
     policz: policz, zapisz: zapisz, postepy: function () { return postepy; }, znajdzPoziom: znajdzPoziom,
     tytul: tytulKarty, brak: widokBrak, tresc: tresc,
-    dzis: function () { return NAUKA.dzis(); }
+    dzis: function () { return NAUKA.dzis(); },
+    kopia: function () { return JSON.stringify(postepy); },
+    wczytaj: function (tekst) { var d = JSON.parse(tekst); if (!d || !d.lekcje) throw new Error('zły plik'); postepy = d; if (!postepy.gram) postepy.gram = {}; zapisz(); }
   };
   NAUKA.ustaw(narzedzia);
   DODATKI.ustaw(narzedzia);

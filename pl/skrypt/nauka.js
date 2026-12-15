@@ -43,6 +43,10 @@ window.NAUKA = (function () {
     w[s[1]] = { p: pudelko, k: dzis() + (umiem ? ODSTEPY[pudelko] : 0), o: s[0], z: s[2] };
     N.zapisz();
   }
+  function doGramatyki() {
+    var g = N.postepy().gram || {};
+    return Object.keys(g).filter(function (k) { return g[k].k <= dzis(); }).map(function (k) { return g[k].c; });
+  }
   function doPowtorki() {
     var w = N.postepy().powtorki;
     return Object.keys(w).filter(function (k) { return w[k].k <= dzis(); }).map(function (k) { return [w[k].o, k, w[k].z]; });
@@ -384,6 +388,22 @@ window.NAUKA = (function () {
         panel.scrollIntoView();
       }
       start();
+      /* dodatkowa praktyka: te same pytania, ale trzeba wpisać odpowiedź (trudniej niż wybór z listy) */
+      var wpisywanie = l.cwiczenia.filter(function (c) { return c[0] === 'w' && c[1].indexOf('___') >= 0; }).map(function (c) {
+        return ['u', c[1], c[2], 'z:' + c[0] + '|' + c[1] + '|' + (c[2] || '')];
+      });
+      if (wpisywanie.length >= 2) {
+        var dodatkowe = N.el('div', 'ramka');
+        dodatkowe.appendChild(N.el('h3', '', '✏️ Dodatkowa praktyka: wpisywanie'));
+        dodatkowe.appendChild(N.el('p', '', 'Te same pytania, ale tym razem sam wpisujesz odpowiedź. To trudniejsze, więc lepiej zostaje w pamięci.'));
+        var miejsceWpisywania = N.el('div');
+        dodatkowe.appendChild(guzik('przycisk drugi', 'Zacznij wpisywanie (' + wpisywanie.length + ')', function () {
+          miejsceWpisywania.innerHTML = '';
+          N.potasuj(wpisywanie).forEach(function (c, n) { miejsceWpisywania.appendChild(N.cwiczenie(c, n + 1)); });
+        }));
+        dodatkowe.appendChild(miejsceWpisywania);
+        panel.appendChild(dodatkowe);
+      }
     });
     otworz(0);
 
@@ -430,12 +450,37 @@ window.NAUKA = (function () {
     N.tresc.appendChild(talia);
     if (czekaja.length) fiszki(talia, N.potasuj(czekaja));
     else talia.appendChild(N.el('div', 'ramka', wszystkie ? '🎉 Na dziś wszystko powtórzone. W Twoim zeszycie jest słów: ' + wszystkie + '.' : 'Nie masz jeszcze słówek. Otwórz dowolną lekcję i przejdź fiszki w zakładce „Słówka”.'));
-    var bledy = N.postepy().bledy.slice();
+    var gram = doGramatyki(), wszystkieGram = Object.keys(N.postepy().gram || {}).length;
+    N.tresc.appendChild(N.el('h2', '', '🧠 Gramatyka na dziś: ' + gram.length));
+    N.tresc.appendChild(N.el('p', '', 'Ćwiczenia, w których zrobiłeś błąd, wracają po 1, 3, 7, 16 i 35 dniach. Poprawna odpowiedź odsuwa je na później, a po pięciu poprawnych znikają.'));
+    if (!gram.length) N.tresc.appendChild(N.el('div', 'ramka', wszystkieGram ? '🎉 Na dziś wszystko powtórzone. W harmonogramie czeka ćwiczeń: ' + wszystkieGram + '.' : 'Tu pojawią się ćwiczenia, w których zrobisz błąd. Na razie nic nie czeka.'));
+    var dzisiejsze = N.el('div');
+    N.tresc.appendChild(dzisiejsze);
+    var pokazano = 0;
+    function dokladaj(lista, miejsce, ile) {
+      lista.slice(pokazano, pokazano + ile).forEach(function (c, i) { miejsce.appendChild(N.cwiczenie(c, pokazano + i + 1)); });
+      pokazano += ile;
+    }
+    dokladaj(N.potasuj(gram), dzisiejsze, 10);
+    if (gram.length > 10) {
+      var wiecejGram = guzik('przycisk drugi', 'Pokaż kolejne ćwiczenia', function () { dokladaj(gram, dzisiejsze, 10); if (pokazano >= gram.length) wiecejGram.remove(); });
+      N.tresc.appendChild(wiecejGram);
+    }
+    var bledy = N.postepy().bledy.slice().reverse();
     N.tresc.appendChild(N.el('h2', '', '📓 Zeszyt błędów: ' + bledy.length));
     if (!bledy.length) N.tresc.appendChild(N.el('div', 'ramka', 'Zeszyt jest pusty. Błędnie rozwiązane ćwiczenia pojawią się tutaj.'));
     else {
-      N.tresc.appendChild(N.el('p', '', 'Rozwiąż poprawnie, a zadanie zniknie z zeszytu przy następnym otwarciu tej strony.'));
-      bledy.slice(-10).forEach(function (c, i) { N.tresc.appendChild(N.cwiczenie(c, i + 1)); });
+      N.tresc.appendChild(N.el('p', '', 'Najnowsze błędy są na górze. Rozwiąż poprawnie, a zadanie zniknie z zeszytu.'));
+      var zeszytMiejsce = N.el('div'), pokazane = 0;
+      N.tresc.appendChild(zeszytMiejsce);
+      var wiecej = guzik('przycisk drugi', 'Pokaż starsze błędy', function () { pokaz(); });
+      function pokaz() {
+        bledy.slice(pokazane, pokazane + 10).forEach(function (c, i) { zeszytMiejsce.appendChild(N.cwiczenie(c, pokazane + i + 1)); });
+        pokazane += 10;
+        if (pokazane >= bledy.length) wiecej.remove();
+      }
+      pokaz();
+      if (bledy.length > 10) N.tresc.appendChild(wiecej);
     }
   }
 
@@ -448,6 +493,7 @@ window.NAUKA = (function () {
     lekcja: lekcja,
     mapaPoziomu: mapaPoziomu,
     powtorki: powtorki,
+    doGramatyki: doGramatyki,
     doPowtorki: doPowtorki,
     slowa: slowa,
     dzis: dzis
