@@ -184,7 +184,7 @@ window.ANALIZATOR = (function () {
       else p = [t + 'ł', t + 'ła', t + 'li'];
     }
     var z = p[1].slice(0, -1);
-    var mt = /(szedł|szł)$/.test(p[0]) ? p[0].replace(/szedł$/, 'szedłe') : p[0] + 'e';
+    var mt = /(szedł|szł)$/.test(p[0]) ? p[0].replace(/szedł$/, 'szedłe') : p[0].replace(/ó([bcdfghjklmnprstwzź]+ł)$/, 'o$1') + 'e';   /* mógł → mogłem */
     o.prz = { 'p1m': mt + 'm', 'p1ż': z + 'am', 'p2m': mt + 'ś', 'p2ż': z + 'aś', 'p3m': p[0], 'p3ż': p[1], 'p3n': z + 'o', 'm1m': p[2] + 'śmy', 'm1ż': z + 'yśmy', 'm2m': p[2] + 'ście', 'm2ż': z + 'yście', 'm3m': p[2], 'm3ż': z + 'y' };
     Object.keys(o.prz).forEach(function (k) { dodaj(o.prz[k], { c: 'V', cz: 'p', n: k[0], o: Number(k[1]), r: k[2], l: klucz }); });
     var wb = { 'p1m': p[0] + 'bym', 'p1ż': p[1] + 'bym', 'p2m': p[0] + 'byś', 'p2ż': p[1] + 'byś', 'p3m': p[0] + 'by', 'p3ż': p[1] + 'by', 'p3n': z + 'oby', 'm1m': p[2] + 'byśmy', 'm1ż': z + 'ybyśmy', 'm2m': p[2] + 'byście', 'm2ż': z + 'ybyście', 'm3m': p[2] + 'by', 'm3ż': z + 'yby' };
@@ -214,6 +214,7 @@ window.ANALIZATOR = (function () {
       if (c[1] !== 'x') dodajRzeczownik(c[0], c[1], c[2], c[3], c[4], c[5]);
     });
     KURS.slownik.forEach(function (s) {
+      if (s.bezOdmiany) return;   /* duży słownik: słowo znamy, ale nie tworzymy z niego niesprawdzonej odmiany */
       if (s.czesc === 'rzeczownik') {
         if (/ /.test(s.haslo) || jest(A.pomin, s.haslo)) return;
         var r = /^(m|ż|n|lm)/.exec(s.formy || ''), d = /D\. ([^;]+)/.exec(s.formy || ''), lm = /lm ([^;]+)/.exec(s.formy || '');
@@ -1237,6 +1238,7 @@ window.ANALIZATOR = (function () {
 
   return {
     ustaw: function (n) { Nz = n; }, widok: widok, przycisk: przycisk, sprawdz: sprawdz, popraw: poprawCaly, lekcja: lekcja,
+    baza: function () { przygotuj(); return { formy: formy, leksem: leksem }; },
     _test: function () { przygotuj(); return { formy: formy, leksem: leksem, bezZnakow: bezZnakow, znane: znane }; }
   };
 })();

@@ -442,7 +442,7 @@
     var tematy = [];
     KURS.slownik.forEach(function (h) { if (tematy.indexOf(h.temat) < 0) tematy.push(h.temat); });
     var litera = '';
-    tresc.innerHTML = '<h1>📖 Słownik języka polskiego dla uczących się</h1><p>Haseł w słowniku: <strong>' + KURS.slownik.length + '</strong>. Każde słowo ma objaśnienie po polsku i przykład.</p>' +
+    tresc.innerHTML = '<h1>📖 Słownik języka polskiego dla uczących się</h1><p>Haseł w słowniku: <strong>' + KURS.slownik.length + '</strong>. Każde słowo ma objaśnienie po polsku i przykład.</p><div class="wskazowka">👆 Kliknij słowo, aby zobaczyć jego formy, część mowy i użycie. Przy wielu słowach jest też pełna tabela odmiany przez 7 przypadków. Często możesz wpisać odmienioną formę, na przykład „psem” albo „poszłam”.</div>' +
       '<div class="filtry"><input id="szukaj" class="pole" type="search" placeholder="Szukaj słowa lub znaczenia…" aria-label="Szukaj w słowniku">' +
       '<select id="temat" class="pole" aria-label="Temat"><option value="">Wszystkie tematy</option>' + tematy.map(function (t) { return '<option>' + e(t) + '</option>'; }).join('') + '</select>' +
       '<select id="stopien" class="pole" aria-label="Poziom"><option value="">Wszystkie poziomy</option>' + KURS.poziomy.map(function (p) { return '<option>' + p.kod + '</option>'; }).join('') + '</select></div>' +
@@ -463,21 +463,21 @@
       indeks.appendChild(p);
     });
     function rysuj() {
-      var fraza = bezOgonkow(oczysc(szukaj.value));
+      var fraza = bezOgonkow(oczysc(szukaj.value)), zFormy = fraza ? SLOWO.hasla(oczysc(szukaj.value)) : [];
       var wynik = KURS.slownik.filter(function (h) {
         return (!temat.value || h.temat === temat.value) && (!stopien.value || h.poziom === stopien.value) &&
           (!litera || h.haslo.charAt(0).toLocaleLowerCase('pl') === litera) &&
-          (!fraza || bezOgonkow((h.haslo + ' ' + h.definicja + ' ' + h.formy).toLocaleLowerCase('pl')).indexOf(fraza) >= 0);
+          (!fraza || bezOgonkow((h.haslo + ' ' + h.definicja + ' ' + h.formy).toLocaleLowerCase('pl')).indexOf(fraza) >= 0 || zFormy.indexOf(h.haslo) >= 0);
       }).sort(function (a, b) { return porownajPoPolsku(a.haslo, b.haslo); });
       if (fraza) {
         /* najpierw hasła, które zaczynają się od szukanego tekstu */
-        var poczatek = function (h) { return bezOgonkow(h.haslo.toLocaleLowerCase('pl')).indexOf(fraza) === 0 ? 0 : 1; };
+        var poczatek = function (h) { return zFormy.indexOf(h.haslo) >= 0 ? 0 : bezOgonkow(h.haslo.toLocaleLowerCase('pl')).indexOf(fraza) === 0 ? 1 : 2; };
         wynik.sort(function (a, b) { return poczatek(a) - poczatek(b); });
       }
       document.getElementById('licznik').textContent = wynik.length ? 'Znaleziono: ' + wynik.length : 'Nie znaleziono takiego hasła. Spróbuj innego słowa.';
       document.getElementById('hasla').innerHTML = wynik.slice(0, ile).map(function (h) {
-        return '<article class="kafel haslo"><span class="ikona" aria-hidden="true">' + h.obrazek + '</span><div><h3>' + e(h.haslo) + '</h3>' +
-          '<p class="gram">' + e(h.czesc) + (h.formy ? ' · ' + e(h.formy) : '') + ' · ' + h.poziom + '</p><p>' + e(h.definicja) + '</p><p><em>„' + e(h.przyklad) + '”</em></p></div></article>';
+        return '<article class="kafel haslo" data-haslo="' + e(h.haslo) + '"><span class="ikona" aria-hidden="true">' + h.obrazek + '</span><div><h3><button type="button" class="haslo-otworz">' + e(h.haslo) + '</button></h3>' +
+          '<p class="gram">' + e(h.czesc) + (h.formy ? ' · ' + e(h.formy) : '') + ' · ' + h.poziom + '</p><p>' + e(h.definicja) + '</p><p><em>„' + e(h.przyklad) + '”</em></p><p class="haslo-wiecej" aria-hidden="true">🧮 Formy i użycie →</p></div></article>';
       }).join('');
       var wiecej = document.getElementById('wiecej');
       wiecej.innerHTML = '';
@@ -488,6 +488,7 @@
         wiecej.appendChild(p);
       }
     }
+    document.getElementById('hasla').onclick = function (zd) { var k = zd.target.closest('.haslo'); if (k) SLOWO.otworz(k.getAttribute('data-haslo')); };
     szukaj.oninput = temat.onchange = stopien.onchange = function () { ile = 60; rysuj(); };
     rysuj();
   }

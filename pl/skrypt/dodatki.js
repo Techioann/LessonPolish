@@ -215,6 +215,7 @@ window.DODATKI = (function () {
       });
       panel.appendChild(wlasne);
     }
+    if (window.SLOWO) SLOWO.hasla(slowo).slice(0, 3).forEach(function (h) { panel.appendChild(guzik('przycisk drugi', (SLOWO.maTabele(h) ? '🧮 Odmiana: ' : '📖 Zobacz: ') + N.e(h), function () { SLOWO.otworz(h); })); });
   }
 
   function czytanie(czesci) {
