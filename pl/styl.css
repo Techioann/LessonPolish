@@ -28,7 +28,7 @@
 html { scroll-behavior: smooth; }
 body {
   margin: 0; background: var(--tlo); color: var(--tekst);
-  font: 17px/1.65 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  font: 1.0625rem/1.65 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
 }
 a { color: var(--akcent); }
 h1 { font-size: 1.7rem; font-size: clamp(1.7rem, 4vw, 2.5rem); line-height: 1.2; margin: .2em 0 .4em; }
@@ -444,6 +444,18 @@ body.feed-pelny .feed-pytanie { font-size: 1.35rem; }
 .mapa-dlaczego span { color: var(--szary); font-size: .85rem; font-weight: 700; margin-right: 2px; }
 .mapa-powod { background: var(--dobrze-tlo); border-radius: 12px; padding: 8px 12px; text-align: left; }
 .panel .mapa-dol .mapa-dlaczego { max-height: 45vh; overflow-y: auto; }
+
+/* ---------- wielkość tekstu ---------- */
+.przycisk-tekst { margin-left: auto; background: none; border: 1px solid var(--linia); border-radius: 10px; padding: 6px 12px; min-width: 44px; min-height: 44px; font-weight: 800; white-space: nowrap; }
+.przycisk-tekst + .przycisk-menu { margin-left: 0; min-height: 44px; }
+@media (min-width: 1151px) { #panel-tekst { order: -1; } .duzy-tekst .naglowek { position: static; } }
+@media (min-width: 1151px) { .logo, .przycisk-tekst { order: -2; } }
+#panel-tekst { flex: 0 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 6px 0; max-height: 80vh; overflow-y: auto; }
+#panel-tekst[hidden] { display: none; }
+body { overflow-wrap: break-word; }
+@media (max-width: 1150px) { #menu.otwarte { flex-wrap: nowrap; max-height: calc(100vh - 90px); max-height: calc(100dvh - 90px); overflow-y: auto; } #menu.otwarte a { flex: 0 0 auto; } }
+/* na małym ekranie pasek u góry zostaje niski, aby większy tekst miał więcej miejsca */
+@media (max-width: 600px) { .naglowek { gap: 8px 10px; padding: 8px 12px; } .logo { font-size: 18px; gap: 6px; } .przycisk-tekst, .przycisk-menu { font-size: 18px; padding: 6px 9px; } }
 
 /* ---------- analizator tekstu ---------- */
 .analiza-pasek { height: 10px; border-radius: 99px; background: var(--linia); overflow: hidden; margin: .5rem 0; }
