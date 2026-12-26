@@ -163,18 +163,7 @@ window.ANALIZATOR = (function () {
   }
 
   /* ---------- odmiana czasownika ---------- */
-  function dodajCzasownik(linia) {
-    var c = linia.split('|');
-    if (c.length < 4) return;
-    var inf = c[0], ja = c[1], ty = c[2], w = c[5] || '', ter, T = /T=([^;]+)/.exec(w), P = /P=([^;]+)/.exec(w);
-    var klucz = inf + ':v', rzad = c[4] || '';
-    if (leksem[klucz]) return;
-    var on = ty.slice(0, -2);
-    ter = [ja, ty].concat(T ? T[1].split(',') : [on, on + 'my', on + 'cie', (/asz$/.test(ty) ? on + 'ją' : ja.replace(/ę$/, 'ą'))]);
-    var o = leksem[klucz] = { l: inf, dk: c[3] === 'd', rzad: rzad, ter: ter, prz: null };
-    ter.forEach(function (f, i) { dodaj(f, { c: 'V', cz: 't', o: i % 3 + 1, n: i < 3 ? 'p' : 'm', l: klucz }); });
-    dodaj(inf, { c: 'I', l: klucz, dk: o.dk });
-    if (o.dk) dokonane[inf] = 1;
+  function przeszly(inf, P) {
     var p;
     if (P) p = P[1].split(',');
     else {
@@ -185,7 +174,25 @@ window.ANALIZATOR = (function () {
     }
     var z = p[1].slice(0, -1);
     var mt = /(szedł|szł)$/.test(p[0]) ? p[0].replace(/szedł$/, 'szedłe') : p[0].replace(/ó([bcdfghjklmnprstwzź]+ł)$/, 'o$1') + 'e';   /* mógł → mogłem */
-    o.prz = { 'p1m': mt + 'm', 'p1ż': z + 'am', 'p2m': mt + 'ś', 'p2ż': z + 'aś', 'p3m': p[0], 'p3ż': p[1], 'p3n': z + 'o', 'm1m': p[2] + 'śmy', 'm1ż': z + 'yśmy', 'm2m': p[2] + 'ście', 'm2ż': z + 'yście', 'm3m': p[2], 'm3ż': z + 'y' };
+    return { wzor: p, 'p1m': mt + 'm', 'p1ż': z + 'am', 'p2m': mt + 'ś', 'p2ż': z + 'aś', 'p3m': p[0], 'p3ż': p[1], 'p3n': z + 'o', 'm1m': p[2] + 'śmy', 'm1ż': z + 'yśmy', 'm2m': p[2] + 'ście', 'm2ż': z + 'yście', 'm3m': p[2], 'm3ż': z + 'y' };
+  }
+  function dodajCzasownik(linia, naSucho) {
+    var c = linia.split('|');
+    if (c.length < 4) return;
+    var inf = c[0], ja = c[1], ty = c[2], w = c[5] || '', ter, T = /T=([^;]+)/.exec(w), P = /P=([^;]+)/.exec(w);
+    var klucz = inf + ':v', rzad = c[4] || '';
+    if (naSucho !== true && leksem[klucz]) return;
+    var on = ty.slice(0, -2);
+    ter = [ja, ty].concat(T ? T[1].split(',') : [on, on + 'my', on + 'cie', (/asz$/.test(ty) ? on + 'ją' : ja.replace(/ę$/, 'ą'))]);
+    var o = { l: inf, dk: c[3] === 'd', rzad: rzad, ter: ter, prz: null };
+    o.prz = przeszly(inf, P);
+    if (naSucho === true) return o;
+    leksem[klucz] = o;
+    ter.forEach(function (f, i) { dodaj(f, { c: 'V', cz: 't', o: i % 3 + 1, n: i < 3 ? 'p' : 'm', l: klucz }); });
+    dodaj(inf, { c: 'I', l: klucz, dk: o.dk });
+    if (o.dk) dokonane[inf] = 1;
+    var p = o.prz.wzor, z = p[1].slice(0, -1);
+    delete o.prz.wzor;
     Object.keys(o.prz).forEach(function (k) { dodaj(o.prz[k], { c: 'V', cz: 'p', n: k[0], o: Number(k[1]), r: k[2], l: klucz }); });
     var wb = { 'p1m': p[0] + 'bym', 'p1ż': p[1] + 'bym', 'p2m': p[0] + 'byś', 'p2ż': p[1] + 'byś', 'p3m': p[0] + 'by', 'p3ż': p[1] + 'by', 'p3n': z + 'oby', 'm1m': p[2] + 'byśmy', 'm1ż': z + 'ybyśmy', 'm2m': p[2] + 'byście', 'm2ż': z + 'ybyście', 'm3m': p[2] + 'by', 'm3ż': z + 'yby' };
     Object.keys(wb).forEach(function (k) { dodaj(wb[k], { c: 'V', cz: 'w', n: k[0], o: Number(k[1]), r: k[2], l: klucz }); });
@@ -1239,6 +1246,8 @@ window.ANALIZATOR = (function () {
   return {
     ustaw: function (n) { Nz = n; }, widok: widok, przycisk: przycisk, sprawdz: sprawdz, popraw: poprawCaly, lekcja: lekcja,
     baza: function () { przygotuj(); return { formy: formy, leksem: leksem }; },
+    /* odmiana na potrzeby okna słowa; nie dopisuje form do Analizatora */
+    odmien: { rzeczownik: function (h) { przygotuj(); return odmien(h); }, przymiotnik: function (l) { przygotuj(); return przymiotnik(l); }, czasownik: function (linia) { przygotuj(); return dodajCzasownik(linia, true); } },
     _test: function () { przygotuj(); return { formy: formy, leksem: leksem, bezZnakow: bezZnakow, znane: znane }; }
   };
 })();

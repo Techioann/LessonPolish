@@ -442,7 +442,7 @@
     var tematy = [];
     KURS.slownik.forEach(function (h) { if (tematy.indexOf(h.temat) < 0) tematy.push(h.temat); });
     var litera = '';
-    tresc.innerHTML = '<h1>📖 Słownik języka polskiego dla uczących się</h1><p>Haseł w słowniku: <strong>' + KURS.slownik.length + '</strong>. Każde słowo ma objaśnienie po polsku i przykład.</p><div class="wskazowka">👆 Kliknij słowo, aby zobaczyć jego formy, część mowy i użycie. Przy wielu słowach jest też pełna tabela odmiany przez 7 przypadków. Często możesz wpisać odmienioną formę, na przykład „psem” albo „poszłam”.</div>' +
+    tresc.innerHTML = '<h1>📖 Słownik języka polskiego dla uczących się</h1><p>Haseł w słowniku: <strong>' + KURS.slownik.length + '</strong>. Każde słowo ma objaśnienie po polsku i przykład.</p><div class="wskazowka">👆 Kliknij słowo, aby zobaczyć jego część mowy, użycie i pełną odmianę. Rzeczowniki i przymiotniki mają tabelę 7 przypadków, a czasowniki tabele czasów. Możesz też wpisać odmienioną formę, na przykład „psem” albo „poszłam”.</div>' +
       '<div class="filtry"><input id="szukaj" class="pole" type="search" placeholder="Szukaj słowa lub znaczenia…" aria-label="Szukaj w słowniku">' +
       '<select id="temat" class="pole" aria-label="Temat"><option value="">Wszystkie tematy</option>' + tematy.map(function (t) { return '<option>' + e(t) + '</option>'; }).join('') + '</select>' +
       '<select id="stopien" class="pole" aria-label="Poziom"><option value="">Wszystkie poziomy</option>' + KURS.poziomy.map(function (p) { return '<option>' + p.kod + '</option>'; }).join('') + '</select></div>' +
@@ -477,7 +477,7 @@
       document.getElementById('licznik').textContent = wynik.length ? 'Znaleziono: ' + wynik.length : 'Nie znaleziono takiego hasła. Spróbuj innego słowa.';
       document.getElementById('hasla').innerHTML = wynik.slice(0, ile).map(function (h) {
         return '<article class="kafel haslo" data-haslo="' + e(h.haslo) + '"><span class="ikona" aria-hidden="true">' + h.obrazek + '</span><div><h3><button type="button" class="haslo-otworz">' + e(h.haslo) + '</button></h3>' +
-          '<p class="gram">' + e(h.czesc) + (h.formy ? ' · ' + e(h.formy) : '') + ' · ' + h.poziom + '</p><p>' + e(h.definicja) + '</p><p><em>„' + e(h.przyklad) + '”</em></p><p class="haslo-wiecej" aria-hidden="true">🧮 Formy i użycie →</p></div></article>';
+          '<p class="gram">' + e(h.czesc) + (h.formy ? ' · ' + e(h.formy) : '') + ' · ' + h.poziom + '</p><p>' + e(h.definicja) + '</p><p><em>„' + e(h.przyklad) + '”</em></p><p class="haslo-wiecej" aria-hidden="true">🧮 Odmiana i użycie →</p></div></article>';
       }).join('');
       var wiecej = document.getElementById('wiecej');
       wiecej.innerHTML = '';

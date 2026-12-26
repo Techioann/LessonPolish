@@ -21,7 +21,7 @@ window.SLOWO = (function () {
     KURS.slownik.forEach(function (h) { dane.hasla[h.haslo] = h; var p = /(?:ndk; dk|dk; ndk) ([^;]+)/.exec(h.formy || ''); if (p) dane.pary[bezSie(p[1])] = h.haslo; });
     return dane;
   }
-  function bezSie(h) { return h.replace(/ się$/, ''); }
+  function bezSie(h) { return h.replace(/ (się|sobie)$/, ''); }
   function leksem(h) {
     var L = ANALIZATOR.baza().leksem, k = h.czesc === 'czasownik' ? bezSie(h.haslo) + ':v' : h.haslo.toLowerCase() + (h.czesc === 'przymiotnik' || /^(który|każdy)$/.test(h.haslo) ? ':a' : ':r');
     var o = Object.prototype.hasOwnProperty.call(L, k) ? L[k] : null;
@@ -35,8 +35,9 @@ window.SLOWO = (function () {
     /* → {p: [7 form] albo null, m: [7 form] albo null} */
     var S = KURS.slowo, t = S.tabele[h.haslo];
     if (t) return { p: t[0] ? t[0].split(', ') : null, m: t[1] ? t[1].split(', ') : null };
-    if (S.nieodmienne.indexOf(h.haslo) >= 0) { var x = PRZ.map(function () { return h.haslo; }); return { p: x, m: x }; }
-    var o = leksem(h);
+    if (S.nieodmienne.indexOf(h.haslo) >= 0) { var x = PRZ.map(function () { return h.haslo; }); return { p: x, m: S.tylkoPojedyncza.indexOf(h.haslo) >= 0 ? null : x }; }
+    var o = leksem(h) || nowyRzeczownik(h);
+    if (o && o.gotowe) return o.gotowe;
     if (!o || !o.f) return null;
     function kol(mn) {
       return PRZ.map(function (p) {
@@ -48,12 +49,59 @@ window.SLOWO = (function () {
     }
     return { p: o.r === 'lm' ? null : kol(false), m: S.tylkoPojedyncza.indexOf(h.haslo) >= 0 ? null : kol(true), r: o.r };
   }
+  /* słowa z dużego słownika: rodzaj i dopełniacz są w haśle, wyjątki w dane/odmiana-plus.js */
+  function nowyRzeczownik(h) {
+    var O = KURS.odmiana, A = ANALIZATOR.odmien, S = KURS.slowo;
+    if (!h.bezOdmiany || !O) return null;
+    var w = O.wyrazenia[h.haslo];
+    if (w) return { gotowe: wyrazenie(h, w) };
+    if (O.jakPrzymiotnik[h.haslo]) return { gotowe: jakPrzymiotnik(h, O.jakPrzymiotnik[h.haslo]) };
+    var r = /^(m|ż|n|lm)(?=;|$)/.exec(h.formy || ''), d = /D\. ([^;]+)/.exec(h.formy || ''), lm = /lm ([^;]+)/.exec(h.formy || '');
+    if (!r || !d && r[1] !== 'lm') return null;
+    r = r[1];
+    if (r === 'm') r = O.rodzaj[h.haslo] || (h.temat === 'Zwierzęta' ? 'mz' : lm ? 'mo' : 'mr');
+    var wyj = O.wyjatki[h.haslo] || '', nowe = /(?:^|;)lm=([^;]+)/.exec(wyj);
+    return { r: r, f: A.rzeczownik({ l: h.haslo, r: r, d: d ? d[1] : '', lm: nowe ? nowe[1] : lm ? lm[1] : '', w: wyj }) };
+  }
+  function jakPrzymiotnik(h, r) {
+    var f = ANALIZATOR.odmien.przymiotnik(r === 'ż' ? h.haslo.replace(/a$/, /[kg]a$/.test(h.haslo) ? 'i' : 'y') : h.haslo);
+    var p = PRZ.map(function (x) { return f[x + ' p ' + r]; }), m = PRZ.map(function (x) { return f[x + ' m ' + (r === 'mo' ? 'mo' : 'x')]; });
+    if (/^(królowa|krawcowa)$/.test(h.haslo)) p[6] = h.haslo.replace(/a$/, 'o');
+    return { p: p, m: m, r: r };
+  }
+  function wyrazenie(h, w) {
+    /* „liść laurowy”: odmieniamy rzeczownik i przymiotnik; „pasta do zębów”: tylko rzeczownik */
+    var A = ANALIZATOR.odmien, r = w[1], cz = h.haslo.split(' '), najpierw = /^(Wielka|sztuczna) /.test(h.haslo), hot = /przed=(\S+)/.exec(w[4]);
+    var glowa = najpierw || hot ? cz[1] : cz[0], reszta = w[3] === '-' && !hot ? ' ' + cz.slice(1).join(' ') : '';
+    var f = A.rzeczownik({ l: glowa, r: r, d: w[2], w: /=/.test(w[4]) && !hot ? w[4] : '' }), a = w[3] === '-' ? null : A.przymiotnik(w[3]);
+    function kol(mn) {
+      return PRZ.map(function (p) {
+        var s = f[p + (mn ? 'l' : '')][0], q = a ? a[p + (mn ? ' m x' : ' p ' + r)] : '';
+        if (/^(Wielka|Stany)/.test(h.haslo)) q = q.charAt(0).toUpperCase() + q.slice(1);
+        if (p === 'B' && !mn && r === 'mr' && hot) s = f.D[0];
+        return hot ? hot[1] + ' ' + s : a ? (najpierw ? q + ' ' + s : s + ' ' + q) : s + reszta;
+      });
+    }
+    return { p: r === 'lm' ? null : kol(false), m: w[4] === 'poj' ? null : kol(true), r: r };
+  }
+  function nowyCzasownik(h) {
+    var O = KURS.odmiana;
+    if (!h.bezOdmiany || !O) return null;
+    var linia = O.czasowniki[h.haslo];
+    if (!linia) {
+      var c = h.formy.split(';'), f = c[c.length - 1].replace(/ (się|sobie)(?=,|$)/g, '').trim().split(', '), ja = f[0], ty = f[1];
+      if (!ty) ty = /am$/.test(ja) ? ja.replace(/m$/, 'sz') : /[uae]ję$/.test(ja) ? ja.replace(/ę$/, 'esz') : '';
+      if (!ty || !/(am|ę)$/.test(ja)) return null;
+      linia = [bezSie(h.haslo), ja, ty, /^dk/.test(h.formy) ? 'd' : 'n', ''].join('|');
+    }
+    return ANALIZATOR.odmien.czasownik(linia);
+  }
   function czasownik(h) {
-    var d = przygotuj(), o = leksem(h), inf = bezSie(h.haslo), sie = / się$/.test(h.haslo) ? ' się' : '', z = {};
+    var d = przygotuj(), o = leksem(h) || nowyCzasownik(h), inf = bezSie(h.haslo), sie = (/ (się|sobie)$/.exec(h.haslo) || [''])[0], z = {};
     if (!o || !o.prz) return null;
     function s(f) { return f + sie; }
     z.dk = o.dk; z.sie = sie; z.rzad = o.rzad;
-    z.ter = o.ter.map(s);
+    z.ter = o.ter.map(s); z.zenska = o.prz['p3ż'];
     var p = o.prz;
     z.prz = [[p.p1m, p['p1ż']], [p.p2m, p['p2ż']], [p.p3m, p['p3ż'], p.p3n], [p.m1m, p['m1ż']], [p.m2m, p['m2ż']], [p.m3m, p['m3ż']]].map(function (w) { return w.map(s); });
     if (!o.dk) z.przy = inf === 'być' ? BEDE.slice() : BEDE.map(function (b, i) { return b + sie + ' ' + (/^(móc|musieć|chcieć)$/.test(inf) ? '' : inf + ' / ') + (i < 3 ? p.p3m : p.m3m); });   /* „będę mógł”, nie „będę móc” */
@@ -62,11 +110,11 @@ window.SLOWO = (function () {
     z.przyp = [[p.p3m + 'bym', p['p3ż'] + 'bym'], [p.p3m + 'byś', p['p3ż'] + 'byś'], [p.p3m + 'by', p['p3ż'] + 'by', zn + 'oby'], [mn + 'byśmy', zn + 'ybyśmy'], [mn + 'byście', zn + 'ybyście'], [mn + 'by', zn + 'yby']].map(function (w) { return w.map(s); });
     /* tryb rozkazujący */
     var r = d.rozkaz[inf];
-    if (!r) r = /am$/.test(o.ter[0]) ? inf.replace(/ć$/, 'j') : /uję$/.test(o.ter[0]) ? o.ter[0].replace(/ę$/, '') : '-';
+    if (!r) r = /am$/.test(o.ter[0]) || /awać$/.test(inf) ? inf.replace(/ć$/, 'j') : /uję$/.test(o.ter[0]) ? o.ter[0].replace(/ę$/, '') : '-';
     z.roz = r === '-' ? null : [['ty', r + sie], ['on / ona', 'niech' + sie + ' ' + (inf === 'być' ? 'będzie' : o.ter[2])], ['my', r + 'my' + sie], ['wy', r + 'cie' + sie], ['oni / one', 'niech' + sie + ' ' + (inf === 'być' ? 'będą' : o.ter[5])]];
     /* formy bez osoby */
     z.inne = [['bezokolicznik', h.haslo]];
-    if (o.dk) z.inne.push(['co zrobiwszy? (imiesłów, książkowe)', p.p3m.replace(/ł$/, 'wszy') + sie]);
+    if (o.dk) z.inne.push(['co zrobiwszy? (imiesłów, książkowe)', p.p3m.replace(/([aeiouyąęó])ł$/, '$1wszy').replace(/ł$/, 'łszy') + sie]);
     else {
       var im = inf === 'być' ? 'będąc' : o.ter[5] + 'c';
       z.inne.push(['co robiąc? (imiesłów przysłówkowy)', im + sie]);
@@ -77,12 +125,36 @@ window.SLOWO = (function () {
     return z;
   }
   function przymiotnik(h) {
-    var o = leksem(h), f = o && o.f, n = h.haslo;
+    var o = leksem(h), f = o ? o.f : (h.bezOdmiany && KURS.odmiana ? ANALIZATOR.odmien.przymiotnik(h.haslo) : null), n = h.haslo;
     if (!f) return null;
     return PRZ.map(function (p) {
       var m = p === 'B' ? f['B p mr'] + ' / ' + f['B p mo'] : f[p + ' p mo'];
       return [p, m, f[p + ' p ż'], f[p + ' p n'], f[p + ' m mo'], f[p + ' m x']].map(function (x) { return x || n; });
     });
+  }
+
+  /* formy słów z dużego słownika: „żyrafie” → żyrafa (Analizator ich nie zna) */
+  var nowe = null;
+  function noweFormy() {
+    if (nowe) return nowe;
+    nowe = {};
+    KURS.slownik.forEach(function (h) {
+      if (!h.bezOdmiany) return;
+      var html = odmianaHtml(h), O = KURS.odmiana, wszystkie = [], x;
+      function dopisz(t) { if (typeof t === 'string') wszystkie.push(t); else if (t && typeof t === 'object') Object.keys(t).forEach(function (k) { dopisz(t[k]); }); }
+      if (html.indexOf('<table') < 0) return;
+      if (h.czesc === 'czasownik') { x = czasownik(h); dopisz([h.haslo, x.ter, x.prz, x.przyp, x.roz ? [x.roz[0][1], x.roz[2][1], x.roz[3][1]] : '']); }
+      else if (O.kolumny[h.haslo]) dopisz(O.kolumny[h.haslo].map(function (k) { return k[1]; }));
+      else if (h.czesc === 'przymiotnik' || O.jakPrzymiotnikCale.indexOf(h.haslo) >= 0) dopisz(przymiotnik(h).map(function (w) { return w.slice(1); }));
+      else { x = rzeczownik(h); dopisz([x.p, x.m]); }
+      wszystkie.forEach(function (t) { t.split(/, | \/ /).forEach(function (f) {
+        f = bezSie(f).toLowerCase();
+        if (f === '—' || !f) return;
+        if (!Object.prototype.hasOwnProperty.call(nowe, f)) nowe[f] = [];
+        if (nowe[f].indexOf(h.haslo) < 0) nowe[f].push(h.haslo);
+      }); });
+    });
+    return nowe;
   }
 
   /* z jakich haseł może pochodzić ta forma: „kotu” → kot */
@@ -98,6 +170,7 @@ window.SLOWO = (function () {
       /* „poszłam” → pójść → para: iść */
       if ((a.c === 'V' || a.c === 'I') && Object.prototype.hasOwnProperty.call(d.pary, l.l)) dodaj(d.pary[l.l]);
     });
+    if (Object.prototype.hasOwnProperty.call(noweFormy(), f)) nowe[f].forEach(dodaj);
     /* „lepszy”, „najlepszy” → dobry */
     Object.keys(d.przym).forEach(function (k) { var w = d.przym[k][1]; if (w.length > 1 && (f === w || f === 'naj' + w)) dodaj(k); });
     Object.keys(KURS.slowo.tabele).forEach(function (k) { if (KURS.slowo.tabele[k].join(', ').split(/, | \/ /).indexOf(f) >= 0) dodaj(k); });
@@ -158,13 +231,15 @@ window.SLOWO = (function () {
     html += '<p class="slowo-cechy"><span class="odznaka">' + (z.dk ? 'dokonany: co zrobić?' : 'niedokonany: co robić?') + '</span>' + (druga ? ' <span class="odznaka">para: ' + e(druga[1]) + ' (' + (z.dk ? 'niedokonany' : 'dokonany') + ')</span>' : '') + '</p>';
     if (rz) html += '<p>🔗 Z czym się łączy? Najczęściej z: <strong>' + e(rz) + '</strong></p>';
     if (KURS.slowo.trzecia[h.haslo]) html += '<div class="wskazowka">' + e(KURS.slowo.trzecia[h.haslo]) + '</div>';
-    function osoby(kolumny, wiersz) { return tabela(kolumny, OSOBY.map(function (o, i) { return '<tr><th scope="row">' + o + '</th>' + wiersz(i) + '</tr>'; })); }
+    var tylko = KURS.odmiana ? KURS.odmiana.tylko3[h.haslo] : 0;
+    if (tylko) html += '<div class="wskazowka">Tego czasownika używamy tylko w 3. osobie' + (tylko === 1 ? ' liczby pojedynczej' : '') + ': „' + e(z.ter[2]) + '”' + (tylko === 2 ? ', „' + e(z.ter[5]) + '”' : '') + '.</div>';
+    function osoby(kolumny, wiersz) { return tabela(kolumny, OSOBY.map(function (o, i) { return tylko && i !== 2 && !(tylko === 2 && i === 5) ? '' : '<tr><th scope="row">' + o + '</th>' + wiersz(i) + '</tr>'; })); }
     function dwa(t) {
       return osoby(['Osoba', 'męski / grupa z mężczyzną', 'żeński / inne grupy'], function (i) { return '<td>' + e(t[i][0]) + '</td><td>' + e(t[i][1]) + (t[i][2] ? '<br><small>nijaki:</small> ' + e(t[i][2]) : '') + '</td>'; });
     }
     html += sekcja(z.dk ? '⏩ Czas przyszły' : '⏱️ Czas teraźniejszy', osoby(['Osoba', 'Forma'], function (i) { return '<td>' + e(z.ter[i]) + '</td>'; }) + (z.dk ? '<p><small>Czasownik dokonany nie ma czasu teraźniejszego.</small></p>' : ''));
     html += sekcja('⏪ Czas przeszły', dwa(z.prz));
-    if (z.przy) html += sekcja('⏩ Czas przyszły', osoby(['Osoba', 'Forma'], function (i) { return '<td>' + e(z.przy[i]) + '</td>'; }) + (h.haslo === 'być' ? '' : '<p><small>' + (/^(móc|musieć|chcieć)$/.test(h.haslo) ? 'Forma w tabeli jest męska.' : 'Druga forma w tabeli jest męska.') + ' Kobieta mówi: „będę' + z.sie + ' ' + e(leksem(h).prz['p3ż']) + '”.</small></p>'));
+    if (z.przy) html += sekcja('⏩ Czas przyszły', osoby(['Osoba', 'Forma'], function (i) { return '<td>' + e(z.przy[i]) + '</td>'; }) + (h.haslo === 'być' || tylko ? '' : '<p><small>' + (/^(móc|musieć|chcieć)$/.test(h.haslo) ? 'Forma w tabeli jest męska.' : 'Druga forma w tabeli jest męska.') + ' Kobieta mówi: „będę' + z.sie + ' ' + e(z.zenska) + '”.</small></p>'));
     html += sekcja('📢 Tryb rozkazujący', z.roz ? tabela(['Osoba', 'Forma'], z.roz.map(function (w) { return '<tr><th scope="row">' + w[0] + '</th><td>' + e(w[1]) + '</td></tr>'; })) : '<p>Tego czasownika rzadko używamy w trybie rozkazującym.</p>');
     html += sekcja('💭 Tryb przypuszczający', dwa(z.przyp));
     html += sekcja('🧱 Inne formy', '<ul>' + z.inne.map(function (w) { return '<li>' + e(w[0]) + ': <strong>' + e(w[1]) + '</strong></li>'; }).join('') + '</ul>');
@@ -179,7 +254,19 @@ window.SLOWO = (function () {
     return html;
   }
   function chip(x) { return Object.prototype.hasOwnProperty.call(przygotuj().hasla, x) ? '<button type="button" class="opcja" data-slowo="' + e(x) + '">' + e(x) + '</button>' : '<span class="odznaka">' + e(x) + '</span>'; }
+  /* liczebniki i zaimki: tabela z kilkoma kolumnami */
+  function widokKolumn(h, k) {
+    return sekcja('🧮 Odmiana przez 7 przypadków', tabela(['Przypadek'].concat(k.map(function (x) { return x[0]; })), PRZ.map(function (p, i) {
+      return '<tr>' + nazwaPrz(p) + k.map(function (x) { var f = x[1].split(', '); return '<td>' + koncowka(f[i], f[0].split(' / ')[0]) + '</td>'; }).join('') + '</tr>';
+    })) + (h.czesc === 'liczebnik' && k.length === 2 && k[0][0].indexOf('grupa') === 0 ? '<p><small>„Grupa z mężczyzną” to osoby, wśród których jest mężczyzna, na przykład: studenci, rodzice.</small></p>' : ''));
+  }
   function odmianaHtml(h) {
+    var O = h.bezOdmiany && KURS.odmiana;
+    if (O) {
+      if (Object.prototype.hasOwnProperty.call(O.kolumny, h.haslo)) return widokKolumn(h, O.kolumny[h.haslo]);
+      if (O.jakPrzymiotnikCale.indexOf(h.haslo) >= 0) return widokPrzymiotnika(h);
+      if (Object.prototype.hasOwnProperty.call(O.uwagi, h.haslo)) return '<div class="wskazowka">🔒 ' + e(O.uwagi[h.haslo]) + '</div>';
+    }
     if (h.czesc === 'czasownik') return widokCzasownika(h);
     if (h.czesc === 'przymiotnik') return widokPrzymiotnika(h);
     if (h.czesc === 'rzeczownik' || h.czesc === 'wyrażenie') return widokRzeczownika(h);
