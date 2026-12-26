@@ -470,3 +470,5 @@ body { overflow-wrap: break-word; }
 #wlasny-temat { display: block; width: 100%; margin-top: .3rem; }
 #wlasny-temat[hidden] { display: none; }
 .analiza-wynik { scroll-margin-top: 80px; }
+.analiza-rada { background: rgba(255, 193, 7, .22); color: inherit; border-bottom-color: #d99a00; }
+.analiza-po { border-left: 6px solid var(--dobrze); }

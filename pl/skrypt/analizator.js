@@ -8,7 +8,7 @@ window.ANALIZATOR = (function () {
   var PRZ = ['M', 'D', 'C', 'B', 'N', 'Ms', 'W'];
   var NAZWY = { M: 'mianownik (kto? co?)', D: 'dopełniacz (kogo? czego?)', C: 'celownik (komu? czemu?)', B: 'biernik (kogo? co?)', N: 'narzędnik (z kim? z czym?)', Ms: 'miejscownik (o kim? o czym?)', W: 'wołacz' };
   var LEKCJA_PRZ = { M: 'rodzaj', D: 'dopelniacz', C: 'celownik', B: 'biernik', N: 'narzednik', Ms: 'miejscownik' };
-  var pary = {}, A, formy, leksem, wlasne, dokonane, bezZnakow, znane;
+  var pary = {}, stale = {}, rdzenie = {}, wgDlugosci = {}, A, formy, leksem, wlasne, dokonane, bezZnakow, znane;
 
   function jest(tab, x) { return tab.indexOf(x) >= 0; }
   function zbior(napis) { return napis.split(' '); }
@@ -270,13 +270,43 @@ window.ANALIZATOR = (function () {
     (KURS.poziomy || []).forEach(function (p) { zbieraj(p.lekcje.map(function (l) { return l.bloki.filter(function (b) { return b[0] !== 'w' && b[0] !== 'u'; }); })); });
     zbieraj(KURS.teksty); zbieraj(KURS.pisanie); zbieraj(KURS.mapa);
     KURS.slownik.forEach(function (s) { zbieraj([s.haslo, s.przyklad, s.definicja]); });
+    zbieraj(A.nieodmienne);
+    A.nieodmienne.forEach(function (x) { stale[x] = 1; });
+    [KLITYKI, PRZYSL, LICZ24, LICZ5, ILOSC, Object.keys(A.przyimki)].forEach(function (l) { l.forEach(function (x) { stale[x] = 1; }); });
     zbieraj([KLITYKI, PRZYSL, LICZ24, LICZ5, ILOSC, Object.keys(A.przyimki)]);
+    Object.keys(leksem).forEach(function (k) {
+      var o = leksem[k];
+      if (!/:r$/.test(k) || o.r === 'lm' || !o.f.D || /[gi]/.test(o.cechy)) return;
+      [o.l.replace(/[aeo]$/, ''), o.f.D[0].slice(0, -1)].forEach(function (t) { if (t.length > 3) { rdzenie[t] = rdzenie[t] || []; if (!jest(rdzenie[t], k)) rdzenie[t].push(k); } });
+    });
     var wszystko = {};
     Object.keys(formy).concat(Object.keys(znane)).forEach(function (f) { wszystko[f] = 1; });
     Object.keys(wszystko).forEach(function (f) { var g = golo(f); (bezZnakow[g] = bezZnakow[g] || []).push(f); });
+    Object.keys(formy).concat(Object.keys(stale)).forEach(function (f) { if (f.length > 4 && !wlasne[f]) { var k = f.length + f[0]; (wgDlugosci[k] = wgDlugosci[k] || []).push(f); } });
   }
   var ZN = { 'ą': 'a', 'ć': 'c', 'ę': 'e', 'ł': 'l', 'ń': 'n', 'ó': 'o', 'ś': 's', 'ź': 'z', 'ż': 'z' };
   function golo(s) { return s.replace(/[ąćęłńóśźż]/g, function (z) { return ZN[z]; }); }
+
+  /* ---------- rzeczowniki, które rozpoznajemy po końcówce: -anie, -enie, -cja, -ość ---------- */
+  var NIE_RZECZOWNIK = /^(kamie|jele|korze|cie|płomie|pierście|strumie|kiesze|promie|grzebie|przestrze|jesie|zmie|sta|wsta|dosta|zosta|przesta|powsta|pozosta|nasta)ni/;
+  function odgadnij(l) {
+    if (l.length < 7 || formy.hasOwnProperty(l) || stale.hasOwnProperty(l) || NIE_RZECZOWNIK.test(l) || bezZnakow.hasOwnProperty(l)) return;
+    var m = /^(.+[ae]ni)(e|a|u|em|om|ami|ach)$/.exec(l);
+    if (m && (/([ij]|szcz|muzułm|cyg)ani$/.test(m[1]) || (m[2] === 'a' && !/(owa|cze|sze|że|rze|dze|wie|pie|bie)ni$/.test(m[1])))) return;
+    if (m) return dodajRzeczownik(m[1] + 'e', 'n', m[1] + 'a', '', 'z', '');
+    m = /^(.{2,}[csz]j)(a|i|ę|ą|e|om|ami|ach)$/.exec(l);
+    if (m) return dodajRzeczownik(m[1] + 'a', 'ż', m[1] + 'i', '', 'z', '');
+    m = /^(.{3,}oś)(ć|ci|cią|ciom|ciami|ciach)$/.exec(l);
+    if (m && !/^(gość|jegomość|zazdrości$|zagości$|ugości$|uprości$)/.test(l)) dodajRzeczownik(m[1] + 'ć', 'ż', m[1] + 'ci', '', 'z', '');
+  }
+  /* odległość liter: 1 = jedna litera zmieniona, dodana, brakująca albo zamienione dwie sąsiednie */
+  function bliskie(a, b) {
+    if (a === b || Math.abs(a.length - b.length) > 1) return false;
+    var i = 0;
+    while (i < a.length && a[i] === b[i]) i++;
+    var x = a.slice(i), y = b.slice(i);
+    return (x.slice(1) === y.slice(1) && /^(uó|óu|iy|yi|sz|zs|dt|td|bp|pb|wf|fw|gk|kg|żź|źż|ćc|oa|ao)$/.test(x[0] + y[0])) || x.slice(1) === y || x === y.slice(1) || (x.length > 1 && y.length > 1 && x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2));
+  }
 
   /* ---------- podział na słowa ---------- */
   function podziel(tekst) {
@@ -295,7 +325,9 @@ window.ANALIZATOR = (function () {
   function sprawdz(tekst) {
     przygotuj();
     tekst = tekst.normalize ? tekst.normalize('NFC') : tekst;
-    var T = podziel(tekst), wynik = [], poznane = 0, nieznane = [];
+    var T = podziel(tekst);
+    T.forEach(function (w) { odgadnij(w.l); });
+    var styl = [], wynik = [], poznane = 0, nieznane = [];
 
     function polaczone(i) { return i > 0 && i < T.length && T[i].przed === ''; }     /* słowo i stoi zaraz po i−1, bez znaku */
     function N(i) { return T[i] ? anal(T[i].l).filter(function (a) { return a.c === 'N' && !(wlasne[T[i].l] && T[i].t === T[i].l && (/i/.test(leksem[a.l].cechy) || (/g/.test(leksem[a.l].cechy) && anal(T[i].l).some(function (b) { return b.c === 'A'; })))); }) : []; }
@@ -315,8 +347,9 @@ window.ANALIZATOR = (function () {
       /* w Włoszech → we Włoszech, z szkoły → ze szkoły */
       popraw = popraw.map(function (p) { return p.replace(/^(w) (?=w[^aeiouyąęó])/i, '$1e ').replace(/^(z) (?=sz[^aeiouyąęó]|s[^aeiouyąęóz]|[zśźż][^aeiouyąęó])/i, '$1e '); });
       popraw = popraw.map(function (p) { return dokladnie ? p : wielka(zle, p); }).filter(function (p) { return p !== zle; });
-      wynik.push({ od: T[od].od, do: T[doo].do, zle: zle, popraw: popraw, powod: powod, lekcja: lekcja, waga: waga || 5 });
+      wynik.push({ od: T[od].od, do: T[doo].do, zle: zle, popraw: popraw, powod: powod, lekcja: lekcja, waga: waga || 5, typ: 'blad' });
     }
+    function sprawdzTo(od, doo, popraw, powod, lekcja, waga) { blad(od, doo, popraw, powod, lekcja, waga || 2); wynik[wynik.length - 1].typ = 'sprawdz'; }
 
     /* grupa: przymiotniki + rzeczownik (+ przymiotnik typu „polski”) od słowa i */
     function fraza(i) {
@@ -410,7 +443,14 @@ window.ANALIZATOR = (function () {
 
       /* 7. drobne reguły */
       rozne(i);
+
+      /* 8. kolejność słów, powtórzone słowa, plany i marzenia */
+      kolejnosc(i);
+      marzenie(i);
+      dwaCzasowniki(i);
+      zajecia(i);
     }
+    caloscTekstu();
 
     function przyimek(i) {
       var l = T[i].l, dozw = zbior(A.przyimki[l]), n = T[i + 1], cz = czasownikPrzed(i), powodStart = 'Po „' + T[i].l + '” ';
@@ -585,7 +625,7 @@ window.ANALIZATOR = (function () {
       if (rzad === 'B' && !sie) {
         if (czas && tylko(['M', 'B', 'W']) && maPrz(g.et, ['B'])) return;
         var tylkoM = p.length ? p.every(function (x) { return x === 'M' || x === 'W'; }) && jest(p, 'M') : !maPrz(g.sam, ['B', 'C', 'N']) || (jest(ps, 'M') && !maPrz(g.sam, ['C', 'N']));
-        var tylkoD = /^(lubić|znać|widzieć|oglądać|kochać)$/.test(lm) && p.length === 1 && p[0] === 'D' && !wZdaniu(i, /^(nie|ani|dużo|mało|ile|tyle|wiele|kilka|więcej|mniej|trochę)$/);
+        var tylkoD = /^(lubić|znać|widzieć|oglądać|kochać|tworzyć|stworzyć|budować|zbudować|czytać|pisać|malować|robić|zrobić)$/.test(lm) && p.length === 1 && p[0] === 'D' && !wZdaniu(i, /^(nie|ani|dużo|mało|ile|tyle|wiele|kilka|więcej|mniej|trochę)$/);
         if (tylkoM || tylkoD) {
           var pop = doPrzypadka(g, 'B');
           blad(g.od, g.do, pop, '„' + lm.charAt(0).toUpperCase() + lm.slice(1) + '” łączy się z biernikiem (kogo? co?). ' + (g.ana[0].r === 'ż' ? 'Rodzaj żeński zmienia -a na -ę.' : 'Rzeczowniki męskie żywotne mają tu końcówkę -a.'), 'biernik', 7);
@@ -642,7 +682,8 @@ window.ANALIZATOR = (function () {
       if (typ === 'i') {
         if (g.prz.length || maPrz(g.sam, ['D'])) return;
         if (polaczone(g.do + 1) && V(g.do + 1).length && g.ana.every(function (a) { return a.n === 'p'; })) return;
-        if (!maPrz(g.sam, ['M', 'B']) || (l === 'wiele' && pop1)) return;
+        if (/^(tyle|ile)$/.test(l) && wZdaniuPrzed(i, l === 'ile' ? 'tyle' : 'nie')) return;
+        if (PORA.test(T[g.rz].l) || (l === 'wiele' && A.przyimki.hasOwnProperty(pop1)) || (!maPrz(g.sam, ['M', 'B']) && !/^(wiele|kilka|niewiele)$/.test(l))) return;
         var licz = g.ana.some(function (a) { return a.n === 'm'; }) || /^(kilka|kilkanaście|wiele|niewiele)$/.test(l) ? 'm' : 'p';
         blad(i, g.do, doPrzypadka(g, 'D', licz).map(function (x) { return T[i].t + ' ' + x; }), 'Po słowach ilości („' + l + '”) stoi dopełniacz (kogo? czego?).', 'dopelniacz', 7);
         return;
@@ -804,8 +845,9 @@ window.ANALIZATOR = (function () {
       if (w.t === l && wlasne[l] && anal(l).every(function (a) { return a.c === 'N' && /[gi]/.test(leksem[a.l].cechy); }) && anal(l).some(function (a) { return /g/.test(leksem[a.l].cechy); })) blad(i, i, [wlasne[l]], 'Nazwy krajów i miast piszemy wielką literą.', 'redakcja', 3);
       /* brak polskich liter */
       if (!formy.hasOwnProperty(l) && !znane.hasOwnProperty(l) && l.length > 3 && !jest(A.prawdziwe, l) && (w.start || w.t === l)) {
-        var kand = (bezZnakow[golo(l)] || []).filter(function (f) { for (var z = 0; z < l.length; z++) if (ZN[l[z]] && f[z] !== l[z]) return false; return f !== l; });
-        if (kand.length && kand.length < 4 && kand.some(function (f) { return formy.hasOwnProperty(f); })) blad(i, i, kand.map(function (f) { return wlasne[f] && anal(f).every(function (a) { return a.c === 'N' && /[gi]/.test(leksem[a.l].cechy); }) ? wlasne[f] : f; }), /e$/.test(l) && kand.some(function (f) { return /ę$/.test(f); }) ? 'Tu na końcu potrzebna jest litera „ę”. Ta litera pokazuje formę gramatyczną.' : 'Brakuje polskiej litery (ą, ć, ę, ł, ń, ó, ś, ź, ż) albo jest niepotrzebna.', /e$/.test(l) && anal(kand[0]).some(function (a) { return a.c === 'V'; }) ? 'terazniejszy' : (kand.some(function (f) { return anal(f).some(function (a) { return a.p === 'B'; }); }) ? 'biernik' : 'alfabet'), 3);
+        var kand = (bezZnakow[golo(l)] || []).filter(function (f) { var k1 = l.slice(-1), k2 = f.slice(-1); if (ZN[k1] && k1 !== k2) return false; return f !== l && (formy.hasOwnProperty(f) || stale.hasOwnProperty(f) || (/[aeą\u0119]/.test(k1) ? k1 === k2 : true)); });
+        if (kand.length && kand.length < 4 && kand.some(function (f) { return formy.hasOwnProperty(f) || stale.hasOwnProperty(f); })) blad(i, i, kand.map(function (f) { return wlasne[f] && anal(f).every(function (a) { return a.c === 'N' && /[gi]/.test(leksem[a.l].cechy); }) ? wlasne[f] : f; }), /e$/.test(l) && kand.some(function (f) { return /ę$/.test(f); }) ? 'Tu na końcu potrzebna jest litera „ę”. Ta litera pokazuje formę gramatyczną.' : 'Popraw polskie litery (ą, ć, ę, ł, ń, ó, ś, ź, ż).', /e$/.test(l) && anal(kand[0]).some(function (a) { return a.c === 'V'; }) ? 'terazniejszy' : (kand.some(function (f) { return anal(f).some(function (a) { return a.p === 'B'; }); }) ? 'biernik' : 'alfabet'), 3);
+        else if (!kand.length && !zlaKoncowka(i)) literowka(i);
       }
     }
 
@@ -828,6 +870,215 @@ window.ANALIZATOR = (function () {
       }
     }
 
+    function wZdaniuPrzed(i, slowo) { for (var k = i - 1; k >= 0; k--) { if (T[k].l === slowo) return true; if (T[k].start) break; } return false; }
+    /* nieznane słowo = znany początek + końcówka, której to słowo nie ma: podłogu → podłogę */
+    function zlaKoncowka(i) {
+      var l = T[i].l, KON = ['ami', 'ach', 'owi', 'ów', 'om', 'em', 'iem', 'ie', 'ia', 'iu', 'a', 'ą', 'e', 'ę', 'i', 'o', 'u', 'y'], k, klucz = '', mnoga = false;
+      for (k = 0; k < KON.length && !klucz; k++) {
+        if (!konczy(l, KON[k])) continue;
+        var t = l.slice(0, -KON[k].length);
+        if (rdzenie.hasOwnProperty(t)) { klucz = rdzenie[t][0]; mnoga = /^(ami|ach|ów|om)$/.test(KON[k]); }
+      }
+      if (!klucz) return false;
+      var o = leksem[klucz], cel = [], p = i;
+      /* spójnik: „ściany i podłogu” — ten sam przypadek co słowo przed „i” */
+      if (polaczone(i) && /^(i|oraz|albo|lub)$/.test(T[i - 1].l) && polaczone(i - 1) && N(i - 2).length) p = i - 2;
+      while (polaczone(p) && Ad(p - 1).length) p--;
+      var poprz = przedWyraz(p), cz = czasownikPrzed(p);
+      if (A.przyimki.hasOwnProperty(poprz)) cel = zbior(A.przyimki[poprz]);
+      else if (cz >= 0) {
+        var rz = leksem[V(cz).concat(I(cz))[0].l].rzad.replace(/s|na/, '');
+        if (rz) cel = [rz === 'B' && przedWyraz(cz) === 'nie' ? 'D' : rz];
+      }
+      if (p === i - 2 && cel.length > 1) { var ps = przypadki(N(p).map(function (a) { return a.p + ' '; })); cel = cel.filter(function (c) { return jest(ps, c); }); }
+      var pop = cel.map(function (c) { return (o.f[c + (mnoga ? 'l' : '')] || [])[0]; });
+      if (pop.length) blad(i, i, pop, 'Słowo „' + o.l + '” nie ma formy „' + T[i].t + '”. Tu potrzebny jest ' + cel.map(function (c) { return NAZWY[c]; }).join(' albo ') + '.', LEKCJA_PRZ[cel[0]] || 'dopelniacz', 7);
+      else if (!/(ami|ach|ów|om|em|owi|ą|u)$/.test(l)) return false;
+      else sprawdzTo(i, i, [], 'Słowo „' + o.l + '” nie ma formy „' + T[i].t + '”. Formy: ' + ['M', 'D', 'C', 'B', 'N', 'Ms'].map(function (c) { return o.f[c][0]; }).join(', ') + '.', 'dopelniacz', 3);
+      return true;
+    }
+    /* literówka: jedna inna litera niż w znanym słowie */
+    function literowka(i) {
+      var l = T[i].l, kand = [];
+      if (l.length < 5 || (!T[i].start && T[i].t !== l)) return;
+      [-1, 0, 1].forEach(function (d) { (wgDlugosci[(l.length + d) + l[0]] || []).forEach(function (f) { if (bliskie(l, f) && !jest(kand, f)) kand.push(f); }); });
+      if (!kand.length || kand.length > 6) return;
+      /* podobne końcówki to zwykle inne, nieznane słowo; błąd w środku słowa jest pewniejszy */
+      var srodek = kand.filter(function (f) { return f.slice(-1) === l.slice(-1) && (f.length >= l.length || f.slice(-2) === l.slice(-2)) && f.length > 5; });
+      if (srodek.length) sprawdzTo(i, i, srodek.slice(0, 3), 'Nie znam słowa „' + T[i].t + '”. Sprawdź, czy to nie jest literówka.', 'redakcja', 2);
+    }
+
+    function kolejnosc(i) {
+      var l = T[i].l, p = przedWyraz(i), n = T[i + 1] && polaczone(i + 1) ? T[i + 1].l : '', k;
+      /* to samo słowo dwa razy */
+      if (p === l && !/^[0-9]/.test(l) && !/^(bardzo|nie|tak|coraz|no|że|dawno|daleko|już)$/.test(l)) blad(i - 1, i, [T[i - 1].t], 'To samo słowo stoi dwa razy obok siebie.', 'redakcja', 8);
+      if (/^(bardzo|już)$/.test(l) && p === l) sprawdzTo(i - 1, i, [T[i - 1].t], 'Powtórzone słowo. W starannym tekście wystarczy jedno.', 'bogactwo', 3);
+      var poczKl = !polaczone(i);
+      /* się / mi / go na początku */
+      if (T[i].start && l === 'się' && V(i + 1).length && n) blad(i, i + 1, [T[i + 1].l + ' się'], '„Się” nie stoi na początku zdania.', 'szyk', 8);
+      if (T[i].start && /^(mi|ci|mu|go|cię)$/.test(l) && n) {
+        var pelne = { mi: 'mnie', ci: 'tobie', mu: 'jemu', go: 'jego', cię: 'ciebie' }[l];
+        if (n === 'się' && T[i + 2] && polaczone(i + 2) && (V(i + 2).length || /^podoba/.test(T[i + 2].l))) blad(i, i + 2, [T[i + 2].l + ' ' + l + ' się', pelne + ' się ' + T[i + 2].l], 'Krótkie „' + l + '” nie stoi na początku zdania.', 'szyk', 8);
+        else if (V(i + 1).length && T[i + 2] && polaczone(i + 2) && T[i + 2].l === 'się') blad(i, i + 2, [T[i + 1].l + ' ' + l + ' się'], 'Krótkie „' + l + '” nie stoi na początku zdania. Kolejność: czasownik, „' + l + '”, „się”.', 'szyk', 8);
+        else if (V(i + 1).length) blad(i, i + 1, [T[i + 1].l + ' ' + l], 'Krótkie „' + l + '” nie stoi na początku zdania. Stoi po czasowniku.', 'szyk', 8);
+      }
+      /* się mi → mi się */
+      if (l === 'się' && /^(mi|ci|mu|go)$/.test(n)) blad(i, i + 1, [n + ' się'], 'Zaimek „' + n + '” stoi przed „się”: podoba mi się.', 'szyk', 8);
+      /* lubię nie → nie lubię */
+      if (l === 'nie' && polaczone(i) && !n && V(i - 1).length && !N(i - 1).length && !/^(czy|albo|lub)$/.test(przedWyraz(i - 1)) && !/[?]/.test(tekst.charAt(T[i].do)) && !wKlauzuli(i - 1, /^(czy|albo|lub|dlaczego)$/)) blad(i - 1, i, ['nie ' + T[i - 1].l], '„Nie” stoi przed czasownikiem.', 'szyk', 7);
+      if (l === 'nie' && polaczone(i) && !n && !/[?,]/.test(tekst.charAt(T[i].do)) && !V(i - 1).length && wZdaniuPrzed(i, 'nie') && !/^(czy|albo|lub|też|także|i|a|to|chyba|raczej|już|jeszcze|dlaczego|zupełnie|wcale|absolutnie|całkiem|raczej|na|pewno)$/.test(przedWyraz(i))) blad(i - 1, i, [T[i - 1].t], '„Nie” stoi tylko raz, przed czasownikiem.', 'pytania', 7);
+      if (/^(boli|bolą)$/.test(l) && /^(mnie|cię|go|ją|nas|was|ich)$/.test(n)) {
+        var gb = polaczone(i + 2) && fraza(i + 2);
+        if (gb && !maPrz(gb.et, ['M'])) blad(gb.od, gb.do, doPrzypadka(gb, 'M', l === 'boli' ? 'p' : 'm'), 'Po „boli” stoi mianownik (kto? co?): boli mnie głowa.', 'zdrowie', 7);
+      }
+      if (l === 'nie' && polaczone(i) && n && N(i + 1).length && !V(i + 1).length && maLemat(i - 1, ['lubić', 'mieć', 'znać', 'rozumieć']) && przedWyraz(i - 1) !== 'nie') blad(i - 1, i, ['nie ' + T[i - 1].l], '„Nie” stoi przed czasownikiem.', 'szyk', 8);
+      /* dużo nauki wiele lekcji → dużo nauki i wiele lekcji */
+      if (/^(wiele|dużo|mało|kilka)$/.test(l) && polaczone(i) && n && N(i - 1).length && !V(i - 1).length && !Ad(i - 1).length && /^(wiele|dużo|mało|kilka)$/.test(przedWyraz(i - 1))) blad(i, i, ['i ' + l], 'Dwie rzeczy w jednym zdaniu łączymy słowem „i” albo przecinkiem.', 'spojniki', 9);
+      /* też ja → ja też */
+      if (T[i].start && l === 'też' && OSOBA.hasOwnProperty(n)) blad(i, i + 1, [n + ' też'], '„Też” stoi po słowie, do którego należy: ja też.', 'szyk', 7);
+      /* bardzo na końcu: ładny bardzo → bardzo ładny */
+      if (l === 'bardzo' && polaczone(i) && !n && Ad(i - 1).length && !N(i - 1).length && Ad(i - 1).every(function (a) { return !a.typ; })) blad(i - 1, i, ['bardzo ' + T[i - 1].l], '„Bardzo” stoi przed przymiotnikiem.', 'szyk', 6);
+      /* dom duży → duży dom */
+      if (Ad(i).length && polaczone(i) && N(i - 1).length && !V(i - 1).length && !Ad(i - 1).length && !N(i).length && !V(i).length && !(n && (Ad(i + 1).length || N(i + 1).length || /^(i|oraz|a|ale|jak|niż|od|na|dla|do|w|z|o|po)$/.test(n)))) {
+        var opis = Ad(i).some(function (a) { return /^(duży|mały|ładny|nowy|stary|dobry|zły|piękny|młody|fajny|ciekawy|długi|krótki|czerwony|zielony|niebieski|żółty|czarny|biały|szary|brązowy|różowy|smaczny|zimny|ciepły|drogi|tani)$/.test(leksem[a.l].l); });
+        var et = []; N(i - 1).forEach(function (a) { et = et.concat(etykiety(a)); });
+        if (opis && Ad(i).some(function (a) { return jest(et, a.e); }) && czasownikPrzedFraza(i - 1) && !maLemat(czasownikPrzed(i - 1), ['być'])) {
+          sprawdzTo(i - 1, i, [T[i].l + ' ' + T[i - 1].t], 'Przymiotnik, który opisuje cechę (jaki?), zwykle stoi przed rzeczownikiem: duży dom, czerwony samochód.', 'szyk', 3);
+        }
+      }
+    }
+    function czasownikPrzedFraza(i) { var c = czasownikPrzed(i); return c >= 0 && V(c).length; }
+    function bezokolicznik(k) { return leksem[V(k)[0].l].l; }
+    function czystyOsobowy(k) { return V(k).length && !I(k).length && !N(k).length && !Ad(k).length && !stale.hasOwnProperty(T[k].l) && V(k).every(function (a) { return a.cz === 't'; }); }
+
+    /* Moje marzenie jest buduję dom → Moim marzeniem jest zbudować dom */
+    function marzenie(i) {
+      var a = N(i).filter(function (x) { return /^(marzenie|cel|plan|zadanie|pasja|hobby):r$/.test(x.l) && x.n === 'p'; });
+      if (!a.length) return;
+      var s = klauzula(i), k, g, hasBe = false, kon;
+      for (k = s; k < i; k++) if (!Ad(k).length && !/^(a|i|ale|więc|dlatego|teraz)$/.test(T[k].l)) return;
+      while (s < i && !Ad(s).length) s++;
+      kon = i; while (T[kon + 1] && polaczone(kon + 1) && !/^(że|żeby|bo|ale|który|która|które)$/.test(T[kon + 1].l)) kon++;
+      if (kon === i) return;
+      for (k = i + 1; k <= kon; k++) if (V(k).some(function (x) { return x.l === 'być:v'; }) || T[k].l === 'to') hasBe = true;
+      var M = a.some(function (x) { return x.p === 'M'; }), narz = a.some(function (x) { return x.p === 'N'; }), nast = i + 1;
+      g = fraza(s);
+      if (hasBe && M && V(nast).some(function (x) { return x.l === 'być:v'; }) && polaczone(nast + 1)) {
+        var po = nast + 1, gp = fraza(po);
+        if (g && g.rz === i && (I(po).length || czystyOsobowy(po) || (gp && maPrz(gp.et, ['M'])))) {
+          blad(s, i, doPrzypadka(g, 'N', 'p'), 'Mówimy (kim? czym?): „moim marzeniem jest…”, „moim celem jest…”. Tu stoi narzędnik.', 'narzednik', 8);
+        } else return;
+      } else if (!hasBe && narz) {
+        /* celem deweloper stworzę gier */
+        var os = fraza(nast), moj = s === i ? 'moim ' : tekst.slice(T[s].od, T[i].od), pocz = moj + T[i].l + ' jest ';
+        if (os && polaczone(nast) && (os.ana[0].r === 'mo' || cecha(os, /o/)) && maPrz(os.et, ['M', 'N'])) {
+          var cz2 = polaczone(os.do + 1) && czystyOsobowy(os.do + 1);
+          blad(s, cz2 ? os.do + 1 : os.do, [pocz + 'zostać ' + (doPrzypadka(os, 'N', 'p')[0] || '') + (cz2 ? ' i ' + bezokolicznik(os.do + 1) : '')], 'W tym zdaniu brakuje czasownika. Schemat: „moim celem jest + bezokolicznik” (co zrobić?): zostać kimś, stworzyć coś.', 'narzednik', 9);
+        } else if (polaczone(nast) && (I(nast).length || czystyOsobowy(nast))) {
+          blad(s, nast, [pocz + (I(nast).length ? T[nast].l : bezokolicznik(nast))], 'W tym zdaniu brakuje słowa „jest”: moim celem jest + bezokolicznik.', 'narzednik', 9);
+        } else return;
+      } else return;
+      var CEL = { budować: 'zbudować', robić: 'zrobić', tworzyć: 'stworzyć', kupować: 'kupić', malować: 'pomalować', pisać: 'napisać' };
+      for (k = nast; k <= kon; k++) if (czystyOsobowy(k) && !V(k).some(function (x) { return x.l === 'być:v'; })) {
+        var bz = bezokolicznik(k); bz = CEL[bz] || bz;
+        blad(k, k, [bz], 'Po „marzeniem jest” i „celem jest” stoi bezokolicznik (co robić? co zrobić?): ' + bz + '.', 'terazniejszy', 8);
+      }
+    }
+
+    /* dwa czasowniki osobowe obok siebie: jestem pracuję */
+    function dwaCzasowniki(i) {
+      if (!polaczone(i) || !czystyOsobowy(i)) return;
+      var b = V(i - 1);
+      if (!b.length || N(i - 1).length && !/^(mam)$/.test(T[i - 1].l) || !b.every(function (a) { return a.l === 'być:v' && a.cz !== 'f' || a.l === 'mieć:v'; }) || V(i)[0].o === 3 && V(i)[0].l !== 'być:v' && b[0].o === 3) return;
+      if (b[0].cz === 't' && b[0].o === V(i)[0].o && b[0].n === V(i)[0].n) blad(i - 1, i, [T[i].l], 'Tu wystarczy jeden czasownik. Teraz mówimy po prostu: „' + T[i].l + '”.', 'terazniejszy', 7);
+    }
+
+    /* uwagi do całego tekstu: powtórzenia, początki zdań, długość zdań, łączniki */
+    function caloscTekstu() {
+      var zd = [], ja = [], licz = {}, spoj = 0, i;
+      for (i = 0; i < T.length; i++) {
+        if (T[i].start || !zd.length) zd.push([]);
+        zd[zd.length - 1].push(i);
+      }
+      /* to samo zdanie drugi raz: sąsiednie powtórzenia łączymy w jedno miejsce */
+      var bylo = {}, kopia = {}, ileKopii = 0, grupa = null;
+      zd.forEach(function (z, n) {
+        var klucz = z.map(function (k) { return T[k].l; }).join(' ');
+        if (z.length < 4 || !bylo.hasOwnProperty(klucz)) { bylo[klucz] = 1; grupa = null; return; }
+        z.forEach(function (k) { kopia[k] = 1; });
+        ileKopii++;
+        var kon = T[z[z.length - 1]].do;
+        while (/[.!?…”"»)]/.test(tekst.charAt(kon))) kon++;
+        if (grupa) { grupa.do = kon; grupa.ile++; }
+        else { blad(z[0], z[z.length - 1], [], '', 'redakcja', 20); grupa = wynik[wynik.length - 1]; grupa.do = kon; grupa.usun = true; grupa.ile = 1; }
+        grupa.zle = tekst.slice(grupa.od, grupa.do);
+        grupa.powod = grupa.ile === 1 ? 'To zdanie już jest w tekście. Usuń je albo napisz coś nowego.' : 'Ten fragment (' + grupa.ile + ' ' + (grupa.ile % 10 > 1 && grupa.ile % 10 < 5 && (grupa.ile % 100 < 10 || grupa.ile % 100 > 20) ? 'zdania' : 'zdań') + ') powtarza zdania, które już są w tekście. Usuń go albo napisz coś nowego.';
+      });
+      var nowe = T.filter(function (w, k) { return !kopia[k] && !/^[0-9]/.test(w.l); }).length;
+      if (ileKopii && T.length >= A.minimum && nowe < A.minimum) styl.push({ ikona: '📏', tytul: 'Bez powtórzonych zdań tekst jest za krótki', opis: 'Nowych słów w tekście: ' + nowe + '. Potrzebujesz co najmniej ' + A.minimum + '. Dopisz własne, nowe zdania: gdzie? kiedy? z kim? dlaczego?', lekcja: 'redakcja' });
+      for (i = 0; i < T.length; i++) {
+        if (kopia[i]) continue;
+        if (T[i].l === 'ja' && !polaczone(i) && polaczone(i + 1) && V(i + 1).some(function (a) { return a.o === 1; })) ja.push(i);
+        if (/^(najpierw|potem|następnie|później|dlatego|jednak|ale|bo|ponieważ|więc|jeśli|kiedy|gdy|chociaż|żeby|poza|oprócz|że|natomiast|zatem|również|także)$/.test(T[i].l)) spoj++;
+        var lem2 = '', an = anal(T[i].l), q = an.filter(function (a) { return a.c !== 'N' || !/[gi]/.test(leksem[a.l].cechy); })[0];
+        if (q && !q.typ) lem2 = leksem[q.l].l; else if (/^(bardzo|potem|dużo|zawsze|często|dobrze|też)$/.test(T[i].l)) lem2 = T[i].l;
+        if (lem2 && lem2.length > 2) (licz[lem2] = licz[lem2] || []).push(T[i]);
+      }
+      ja.forEach(function (k) {
+        sprawdzTo(k, k + 1, [T[k + 1].l], 'Słowo „ja” zwykle nie jest potrzebne, bo końcówka czasownika pokazuje osobę: „' + T[k + 1].l + '”. „Ja” zostaje, gdy chcesz coś mocno podkreślić.', 'zaimki', 2);
+        wynik[wynik.length - 1].auto = true;
+      });
+      /* ten sam początek zdań */
+      var pocz = {};
+      zd = zd.filter(function (z) { return !kopia[z[0]]; });
+      zd.forEach(function (z, n) { var a = T[z[0]].l; if (z.length > 1 && !/^[0-9]/.test(a)) (pocz[a] = pocz[a] || []).push(n + 1); });
+      var te = Object.keys(pocz).filter(function (a) { return pocz[a].length >= 3; }).sort(function (a, b) { return pocz[b].length - pocz[a].length; }).slice(0, 4);
+      if (te.length) styl.push({ ikona: '🔁', tytul: 'Zdania zaczynają się tak samo', opis: 'Te słowa często stoją na początku zdania: ' + te.map(function (a) { return '„' + a + '” (' + pocz[a].length + ' razy)'; }).join(', ') + '. Zacznij inaczej, na przykład od czasu lub miejsca: „Wieczorem…”, „W pracy…”, „Dlatego…”.', lekcja: 'szyk' });
+      /* słowo powtórzone wiele razy */
+      Object.keys(licz).map(function (x) { return [x, licz[x]]; }).filter(function (x) {
+        var prog = /^(być|mieć)$/.test(x[0]) ? Math.max(7, T.length / 13) : Math.max(4, T.length / 30);
+        return x[1].length >= prog;
+      }).sort(function (a, b) { return b[1].length - a[1].length; }).slice(0, 4).forEach(function (x) {
+        var fo = []; x[1].forEach(function (w) { if (!jest(fo, w.l)) fo.push(w.l); });
+        styl.push({ ikona: '🔁', tytul: 'Powtórzenie: „' + x[0] + '” (' + x[1].length + ' razy)', opis: (fo.length > 1 ? 'W tekście: ' + fo.slice(0, 5).join(', ') + '. ' : '') + (A.synonimy[x[0]] ? 'Możesz napisać inaczej: ' + A.synonimy[x[0]] + '.' : 'Zastąp to słowo innym albo zaimkiem (on, ona, to), albo połącz dwa zdania.'), lekcja: 'bogactwo' });
+      });
+      zd.forEach(function (z, n) {
+        var ile = z.length, iLiczba = z.filter(function (k) { return T[k].l === 'i'; }).length, tresc = tekst.slice(T[z[0]].od, T[z[Math.min(4, ile - 1)]].do) + '…';
+        if (ile > 32) styl.push({ ikona: '✂️', tytul: 'Bardzo długie zdanie (' + ile + ' słów)', opis: 'Zdanie „' + tresc + '” podziel na dwa albo trzy krótsze.', lekcja: 'redakcja' });
+        if (iLiczba >= 4) styl.push({ ikona: '➕', tytul: 'Dużo słów „i” w jednym zdaniu', opis: 'W zdaniu „' + tresc + '” słowo „i” stoi ' + iLiczba + ' razy. Użyj przecinka, „a potem”, „oraz” albo zacznij nowe zdanie.', lekcja: 'spojniki' });
+        /* czas: wczoraj idę, jutro byłem */
+        for (var q1 = 0; q1 < Math.min(ile - 1, 2); q1++) {
+          var c0 = T[z[q1]].l, v0 = z[q1] + 1;
+          if (!/^(wczoraj|przedwczoraj|jutro|pojutrze)$/.test(c0) || !polaczone(v0)) continue;
+          if (T[v0].l === 'nie') v0++;
+          if (!V(v0).length || N(v0).length || !polaczone(v0)) continue;
+          if (/wczoraj/.test(c0) && czystyOsobowy(v0)) sprawdzTo(v0, v0, [], '„' + c0 + '” mówi o przeszłości. Użyj czasu przeszłego, na przykład: wczoraj poszedłem, wczoraj zrobiłam.', 'przeszly', 3);
+          if (!/wczoraj/.test(c0) && V(v0).every(function (a) { return a.cz === 'p'; })) sprawdzTo(v0, v0, [], '„' + c0 + '” mówi o przyszłości. Użyj czasu przyszłego, na przykład: jutro pójdę, jutro będę pracować.', 'przyszly', 3);
+        }
+        /* zdanie bez czasownika */
+        var wszystkieZnane = z.every(function (k) { return formy.hasOwnProperty(T[k].l) || stale.hasOwnProperty(T[k].l) || /^[0-9]/.test(T[k].l); });
+        if (ile > 4 && wszystkieZnane && !z.some(function (k) { return V(k).length || I(k).length || /^(to|można|trzeba|warto|należy|brakuje|boli|bolą|powin.*|pada.*|podoba.*|świeci.*|wieje|dotyczy|kosztuj.*|smakuj.*|zależy|stało|wydaje|opłaca|dzieje|zdarz.*|bolał.*|czy|brak|ile|jak)$/.test(T[k].l); }) && /^[.!]/.test(tekst.slice(T[z[ile - 1]].do)) && !/[:;]/.test(tekst.slice(Math.max(0, T[z[0]].od - 3), T[z[ile - 1]].do)) && /^[A-ZĄĆĘŁŃÓŚŹŻ]/.test(T[z[0]].t))
+          sprawdzTo(z[0], z[ile - 1], [], 'W tym zdaniu nie widzę czasownika. Sprawdź, czy go nie brakuje (jest, mam, robię…).', 'szyk', 1);
+      });
+      if (T.length >= 90 && spoj < 3) styl.push({ ikona: '🧩', tytul: 'Połącz zdania', opis: 'W tekście jest mało słów, które pokazują kolejność i przyczynę. Dodaj na przykład: najpierw, potem, na końcu, dlatego, ponieważ, jednak.', lekcja: 'spojniki' });
+    }
+
+    /* ćwiczę programista → ćwiczę programowanie; oglądam w anime → oglądam anime */
+    function zajecia(i) {
+      if (!V(i).length && !I(i).length) return;
+      var lm = leksem[V(i).concat(I(i))[0].l].l, k = i + 1;
+      while (T[k] && polaczone(k) && (T[k].l === 'się' || jest(PRZYSL, T[k].l))) k++;
+      if (!T[k] || !polaczone(k)) return;
+      if (/^(ćwiczyć|poćwiczyć|uczyć)$/.test(lm)) {
+        var baza = N(k).map(function (a) { return leksem[a.l].l; }).filter(function (x) { return A.czynnosci[x]; })[0] || (/^program+ist/.test(T[k].l) ? 'programista' : /^developer|^deweloper/.test(T[k].l) ? 'programista' : '');
+        if (baza) blad(k, k, [A.czynnosci[baza]], '„' + baza.charAt(0).toUpperCase() + baza.slice(1) + '” to osoba (kto?). Ćwiczyć można czynność (co?): ' + A.czynnosci[baza] + '.', 'praca', 10);
+      }
+      if (/^(oglądać|obejrzeć)$/.test(lm) && T[k].l === 'w' && polaczone(k + 1) && /^(anime|film|filmy|filmie|filmach|serial|seriale|serialu|serialach|bajka|bajki|bajkę|bajce|bajkach|wideo|mecz|meczu)$/.test(T[k + 1].l)) {
+        var gg = fraza(k + 1);
+        blad(k, k + 1, [gg ? doPrzypadka(gg, 'B')[0] : T[k + 1].l], '„Oglądać” łączy się z biernikiem (kogo? co?) bez „w”: oglądam film, oglądam anime.', 'biernik', 8);
+      }
+    }
+
     /* z nakładających się wyników zostaje najważniejszy */
     wynik.sort(function (a, b) { return b.waga - a.waga || (b.do - b.od) - (a.do - a.od) || a.od - b.od; });
     var zostaje = [];
@@ -835,7 +1086,7 @@ window.ANALIZATOR = (function () {
       if (!zostaje.some(function (y) { return x.od < y.do && y.od < x.do; })) zostaje.push(x);
     });
     zostaje.sort(function (a, b) { return a.od - b.od; });
-    return { bledy: zostaje, slow: T.length, poznane: poznane, nieznane: nieznane, tekst: tekst };
+    return { bledy: zostaje, styl: styl, slow: T.length, poznane: poznane, nieznane: nieznane, tekst: tekst };
   }
 
   /* ---------- strona ---------- */
@@ -851,6 +1102,19 @@ window.ANALIZATOR = (function () {
   function ileSlow(t) { return (t.match(new RegExp('[' + LITERY + ']+', 'g')) || []).length; }
   function odmianaLiczby(n, a, b, c) { return n + ' ' + (n === 1 ? a : (n % 10 >= 2 && n % 10 <= 4 && !(n % 100 >= 12 && n % 100 <= 14) ? b : c)); }
   function guzik(klasa, napis, akcja) { var g = Nz.el('button', klasa, napis); g.type = 'button'; g.onclick = akcja; return g; }
+
+  /* cały tekst po poprawkach: wstawiamy pewne poprawki i sprawdzamy jeszcze raz */
+  function usunFragment(t, x) { var od = x.od; while (od > 0 && /\s/.test(t.charAt(od - 1))) od--; return t.slice(0, od) + t.slice(x.do); }
+  function poprawCaly(tekst) {
+    for (var k = 0; k < 4; k++) {
+      var b = sprawdz(tekst).bledy.filter(function (x) { return x.usun || x.popraw.length && (x.typ !== 'sprawdz' || x.auto); }), nowy = tekst;
+      if (!b.length) break;
+      b.sort(function (x, y) { return y.od - x.od; }).forEach(function (x) { nowy = x.usun ? usunFragment(nowy, x) : nowy.slice(0, x.od) + x.popraw[0] + nowy.slice(x.do); });
+      if (nowy === tekst) break;
+      tekst = nowy;
+    }
+    return tekst;
+  }
 
   function widok() {
     var MIN = KURS.analizator.minimum, tematy = KURS.analizator.tematy, tresc = Nz.tresc, post = Nz.postepy();
@@ -911,30 +1175,48 @@ window.ANALIZATOR = (function () {
       kolej.sort(function (x, y) { return lekcje[y] - lekcje[x] || (lekcja(x).nazwa.slice(0, 2) < lekcja(y).nazwa.slice(0, 2) ? -1 : 1); });
       wyn.innerHTML = '';
       wyn.appendChild(Nz.el('h2', '', '3. Wynik'));
-      if (!b.length) wyn.appendChild(Nz.el('div', 'odpowiedz dobra', '👏 Nie znalazłem błędów, które umiem rozpoznać. Przeczytaj tekst jeszcze raz samodzielnie.'));
+      var pewne = b.filter(function (x) { return x.typ !== 'sprawdz'; }).length, rady = b.length - pewne;
+      if (!b.length && r.styl.length) wyn.appendChild(Nz.el('p', '', '<strong>👏 Nie znalazłem błędów gramatyki, które umiem rozpoznać. ✍️ Mam uwagi o stylu: ' + r.styl.length + '.</strong>'));
+      else if (!b.length) wyn.appendChild(Nz.el('div', 'odpowiedz dobra', '👏 Nie znalazłem błędów, które umiem rozpoznać. Przeczytaj tekst jeszcze raz samodzielnie.'));
       else {
-        wyn.appendChild(Nz.el('p', '', '<strong>Do poprawy: ' + odmianaLiczby(b.length, 'miejsce', 'miejsca', 'miejsc') + '.</strong>'));
+        wyn.appendChild(Nz.el('p', '', '<strong>' + (pewne ? '❌ Do poprawy: ' + odmianaLiczby(pewne, 'miejsce', 'miejsca', 'miejsc') + '.' : '👏 Nie widzę pewnych błędów.') + (rady ? ' 🔎 Do sprawdzenia: ' + odmianaLiczby(rady, 'miejsce', 'miejsca', 'miejsc') + '.' : '') + '</strong>'));
         var pl = Nz.el('div', 'ramka analiza-lekcje');
         var pierwsza = lekcja(kolej[0]);
-        pl.innerHTML = '<h3>🎓 Zacznij od tej lekcji</h3><p><a class="przycisk" href="' + pierwsza.href + '">' + pierwsza.obrazek + ' ' + Nz.e(pierwsza.nazwa) + '</a></p><p>W tym temacie: ' + odmianaLiczby(lekcje[kolej[0]], 'błąd', 'błędy', 'błędów') + '.</p>' +
+        pl.innerHTML = '<h3>🎓 Zacznij od tej lekcji</h3><p><a class="przycisk" href="' + pierwsza.href + '">' + pierwsza.obrazek + ' ' + Nz.e(pierwsza.nazwa) + '</a></p><p>W tym temacie: ' + odmianaLiczby(lekcje[kolej[0]], 'uwaga', 'uwagi', 'uwag') + '.</p>' +
           (kolej.length > 1 ? '<p><strong>Potem:</strong></p><ul>' + kolej.slice(1).map(function (s) { var x = lekcja(s); return '<li><a href="' + x.href + '">' + x.obrazek + ' ' + Nz.e(x.nazwa) + '</a> (' + lekcje[s] + ')</li>'; }).join('') + '</ul>' : '');
         wyn.appendChild(pl);
         var h = '', k = 0;
-        b.forEach(function (x, i) { h += Nz.e(r.tekst.slice(k, x.od)) + '<mark class="analiza-blad">' + Nz.e(x.zle) + '<sup>' + (i + 1) + '</sup></mark>'; k = x.do; });
+        b.forEach(function (x, i) { h += Nz.e(r.tekst.slice(k, x.od)) + '<mark class="analiza-blad' + (x.typ === 'sprawdz' ? ' analiza-rada' : '') + '">' + Nz.e(x.zle) + '<sup>' + (i + 1) + '</sup></mark>'; k = x.do; });
         h += Nz.e(r.tekst.slice(k));
         wyn.appendChild(Nz.el('h3', '', 'Twój tekst'));
         wyn.appendChild(Nz.el('div', 'ramka analiza-tekst', h));
-        wyn.appendChild(Nz.el('h3', '', 'Dlaczego to błąd?'));
+        wyn.appendChild(Nz.el('p', '', '<small>Czerwony kolor: błąd. Żółty kolor: sprawdź to miejsce, bo nie mam pewności.</small>'));
+        var caly = poprawCaly(r.tekst);
+        if (caly !== r.tekst) {
+          wyn.appendChild(Nz.el('h3', '', '✅ Tekst po poprawkach'));
+          wyn.appendChild(Nz.el('div', 'ramka analiza-tekst analiza-po', Nz.e(caly)));
+          wyn.appendChild(Nz.el('p', '', '<small>Najpierw spróbuj poprawić tekst samodzielnie. Gdy są dwie możliwości, tutaj jest pierwsza z nich. Przeczytaj cały tekst jeszcze raz.</small>'));
+          wyn.appendChild(guzik('przycisk drugi', 'Wstaw wszystkie poprawki', function () { pole.value = caly; stan.tekst = caly; Nz.zapisz(); licz(); analizuj(false); }));
+        }
+        wyn.appendChild(Nz.el('h3', '', 'Dlaczego?'));
         b.forEach(function (x, i) {
-          var L = lekcja(x.lekcja), karta = Nz.el('div', 'ramka analiza-karta');
-          karta.innerHTML = '<p><strong>' + (i + 1) + '.</strong> ❌ <s>' + Nz.e(x.zle) + '</s>' + (x.popraw.length ? ' → ✅ <strong>' + x.popraw.map(Nz.e).join('</strong> albo <strong>') + '</strong>' : '') + '</p><p>💡 ' + Nz.e(x.powod) + '</p><p><a href="' + L.href + '">' + L.obrazek + ' Lekcja: ' + Nz.e(L.nazwa) + '</a></p>';
+          var L = lekcja(x.lekcja), karta = Nz.el('div', 'ramka analiza-karta'), zle = x.zle.length > 90 ? x.zle.slice(0, 80) + '…' : x.zle;
+          karta.innerHTML = '<p><strong>' + (i + 1) + '.</strong> ' + (x.typ === 'sprawdz' ? '🔎 <span>' + Nz.e(zle) + '</span>' : (x.usun ? '🔁' : '❌') + ' <s>' + Nz.e(zle) + '</s>') + (x.popraw.length ? ' → ✅ <strong>' + x.popraw.map(Nz.e).join('</strong> albo <strong>') + '</strong>' : '') + '</p><p>💡 ' + Nz.e(x.powod) + '</p><p><a href="' + L.href + '">' + L.obrazek + ' Lekcja: ' + Nz.e(L.nazwa) + '</a></p>';
           x.popraw.forEach(function (p) {
             karta.appendChild(guzik('przycisk drugi maly', 'Wstaw: ' + Nz.e(p), function () {
               pole.value = r.tekst.slice(0, x.od) + p + r.tekst.slice(x.do);
               stan.tekst = pole.value; Nz.zapisz(); licz(); analizuj(false);
             }));
           });
+          if (x.usun) karta.appendChild(guzik('przycisk drugi maly', 'Usuń powtórzenie', function () { pole.value = usunFragment(r.tekst, x); stan.tekst = pole.value; stan.sprawdzony = true; Nz.zapisz(); licz(); analizuj(false); }));
           wyn.appendChild(karta);
+        });
+      }
+      if (r.styl.length) {
+        wyn.appendChild(Nz.el('h3', '', '✍️ Styl: powtórzenia i budowa tekstu'));
+        r.styl.forEach(function (x) {
+          var L = lekcja(x.lekcja);
+          wyn.appendChild(Nz.el('div', 'ramka analiza-karta', '<p><strong>' + x.ikona + ' ' + Nz.e(x.tytul) + '</strong></p><p>' + Nz.e(x.opis) + '</p><p><a href="' + L.href + '">' + L.obrazek + ' Lekcja: ' + Nz.e(L.nazwa) + '</a></p>'));
         });
       }
       wyn.appendChild(Nz.el('p', '', '<small>Znam ' + r.poznane + ' z ' + r.slow + ' słów w tekście.' + (r.nieznane.length ? ' Tych słów nie sprawdzam: ' + r.nieznane.slice(0, 40).map(Nz.e).join(', ') + (r.nieznane.length > 40 ? '…' : '') + '.' : '') + '</small>'));
@@ -954,7 +1236,7 @@ window.ANALIZATOR = (function () {
   }
 
   return {
-    ustaw: function (n) { Nz = n; }, widok: widok, przycisk: przycisk, sprawdz: sprawdz, lekcja: lekcja,
+    ustaw: function (n) { Nz = n; }, widok: widok, przycisk: przycisk, sprawdz: sprawdz, popraw: poprawCaly, lekcja: lekcja,
     _test: function () { przygotuj(); return { formy: formy, leksem: leksem, bezZnakow: bezZnakow, znane: znane }; }
   };
 })();
