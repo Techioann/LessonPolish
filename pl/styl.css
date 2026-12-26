@@ -34,7 +34,7 @@ a { color: var(--akcent); }
 h1 { font-size: 1.7rem; font-size: clamp(1.7rem, 4vw, 2.5rem); line-height: 1.2; margin: .2em 0 .4em; }
 h2 { font-size: 1.45rem; margin: 1.6em 0 .6em; line-height: 1.3; }
 h3 { font-size: 1.15rem; margin: 1.2em 0 .4em; }
-button, input, select { font: inherit; color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--akcent); outline-offset: 2px; }
 .przeskocz { position: absolute; left: -9999px; }
@@ -304,7 +304,7 @@ ul.przyklady li { padding: 8px 14px; border-left: 4px solid var(--akcent); backg
 .czyt-pusty { color: var(--szary); }
 .czyt-karta { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
 .czyt-karta .ikona { font-size: 2.2rem; }
-.pole-pisania { width: 100%; min-height: 150px; resize: vertical; border: 2px solid var(--linia); border-radius: 12px; padding: 12px; background: var(--karta); line-height: 1.6; }
+.pole-pisania { width: 100%; min-height: 150px; resize: vertical; font-size: 1.125rem; color: var(--tekst); caret-color: var(--akcent); border: 2px solid var(--szary); border-radius: 12px; padding: 12px; background: var(--karta); line-height: 1.6; }
 .lista-kontrolna { display: grid; gap: 6px; margin: 8px 0 16px; }
 .punkt-listy { display: flex; gap: 8px; align-items: flex-start; background: var(--karta); border: 1px solid var(--linia); border-radius: 10px; padding: 8px 12px; cursor: pointer; }
 .punkt-listy input { margin-top: 6px; width: 18px; height: 18px; }
@@ -472,3 +472,5 @@ body { overflow-wrap: break-word; }
 .analiza-wynik { scroll-margin-top: 80px; }
 .analiza-rada { background: rgba(255, 193, 7, .22); color: inherit; border-bottom-color: #d99a00; }
 .analiza-po { border-left: 6px solid var(--dobrze); }
+.pole::placeholder { color: var(--szary); opacity: 1; }
+.pole-pisania:focus { border-color: var(--akcent); }
