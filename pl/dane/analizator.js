@@ -5,7 +5,7 @@
      wyjątki: np. Ms=lesie;Dl=sióstr (litera l po przypadku = liczba mnoga; pierwsza forma jest najlepsza)
    Czasownik:  bezokolicznik|ja|ty|aspekt|rząd|wyjątki (P = formy przeszłe: on, ona, oni) */
 KURS.analizator = {
-  minimum: 100,
+  minimum: 25,
   /* obrazek, temat, pytania pomocnicze */
   tematy: [
     ['🙋', 'O mnie', ['Jak masz na imię i skąd jesteś?', 'Gdzie teraz mieszkasz i co robisz?', 'Co lubisz, a czego nie lubisz?', 'Jakie masz marzenia?']],

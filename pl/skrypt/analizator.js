@@ -1060,7 +1060,7 @@ window.ANALIZATOR = (function () {
         if (ile > 4 && wszystkieZnane && !z.some(function (k) { return V(k).length || I(k).length || /^(to|można|trzeba|warto|należy|brakuje|boli|bolą|powin.*|pada.*|podoba.*|świeci.*|wieje|dotyczy|kosztuj.*|smakuj.*|zależy|stało|wydaje|opłaca|dzieje|zdarz.*|bolał.*|czy|brak|ile|jak)$/.test(T[k].l); }) && /^[.!]/.test(tekst.slice(T[z[ile - 1]].do)) && !/[:;]/.test(tekst.slice(Math.max(0, T[z[0]].od - 3), T[z[ile - 1]].do)) && /^[A-ZĄĆĘŁŃÓŚŹŻ]/.test(T[z[0]].t))
           sprawdzTo(z[0], z[ile - 1], [], 'W tym zdaniu nie widzę czasownika. Sprawdź, czy go nie brakuje (jest, mam, robię…).', 'szyk', 1);
       });
-      if (T.length >= 90 && spoj < 3) styl.push({ ikona: '🧩', tytul: 'Połącz zdania', opis: 'W tekście jest mało słów, które pokazują kolejność i przyczynę. Dodaj na przykład: najpierw, potem, na końcu, dlatego, ponieważ, jednak.', lekcja: 'spojniki' });
+      if ((T.length >= 90 && spoj < 3 || T.length >= 40 && !spoj)) styl.push({ ikona: '🧩', tytul: 'Połącz zdania', opis: 'W tekście jest mało słów, które pokazują kolejność i przyczynę. Dodaj na przykład: najpierw, potem, na końcu, dlatego, ponieważ, jednak.', lekcja: 'spojniki' });
     }
 
     /* ćwiczę programista → ćwiczę programowanie; oglądam w anime → oglądam anime */
@@ -1158,7 +1158,7 @@ window.ANALIZATOR = (function () {
     function licz() {
       var n = ileSlow(pole.value);
       pasek.firstChild.style.width = Math.min(100, n / MIN * 100) + '%';
-      licznik.textContent = 'Słowa: ' + n + ' z ' + MIN + (n < MIN ? '. Brakuje jeszcze: ' + (MIN - n) + '.' : '. ✅ Możesz sprawdzić tekst.') + (maTemat() ? '' : ' Wybierz też temat.');
+      licznik.textContent = 'Słowa: ' + n + (n < MIN ? ' z ' + MIN + '. Brakuje jeszcze: ' + (MIN - n) + '.' : '. ✅ Możesz sprawdzić tekst.' + (n < 50 ? ' Dłuższy tekst to lepszy trening: spróbuj napisać 50 słów.' : '')) + (maTemat() ? '' : ' Wybierz też temat.');
       start.disabled = n < MIN || !maTemat();
     }
     pole.oninput = function () { stan.tekst = pole.value; stan.sprawdzony = false; Nz.zapisz(); licz(); if (wyn.innerHTML) wyn.innerHTML = ''; };
