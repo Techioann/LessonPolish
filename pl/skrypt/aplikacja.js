@@ -382,6 +382,7 @@
         ['#/feed', '🎬', 'Feed', 'przewijaj w górę: za każdym razem nowa karta'],
         ['#/czytanie', '📚', 'Czytanie', 'krótkie teksty: kliknij słowo i dodaj je do fiszek'],
         ['#/pisanie', '✍️', 'Pisanie', 'małe zadanie na każdy dzień z listą kontrolną'],
+        ['#/analizator', '🔎', 'Analizator tekstu', 'napisz 100 słów, a znajdę błędy i pokażę lekcję'],
         ['#/bledy', '⚠️', 'Częste błędy', 'najpierw zdanie błędne, potem poprawne'],
         ['#/cwiczenia', '🎯', 'Trening', 'fiszki, quiz słówek i odmiana']].map(function (k) {
         return '<a class="kafel" href="' + k[0] + '"><span class="ikona" aria-hidden="true">' + k[1] + '</span><strong>' + k[2] + '</strong><small>' + k[3] + '</small></a>';
@@ -758,6 +759,7 @@
     else if (dzial === 'powtorki') NAUKA.powtorki();
     else if (dzial === 'gramatyka') MAPA.pokaz(czesci);
     else if (dzial === 'odmiana') ODMIANA.widok(tresc, tytulKarty);
+    else if (dzial === 'analizator') ANALIZATOR.widok();
     else if (dzial === 'slownik') widokSlownik();
     else if (dzial === 'cwiczenia') widokCwiczenia();
     else if (dzial === 'test') widokTest();
@@ -792,6 +794,7 @@
   DODATKI.ustaw(narzedzia);
   FEED.ustaw(narzedzia);
   MAPA.ustaw(narzedzia);
+  ANALIZATOR.ustaw(narzedzia);
   window.addEventListener('hashchange', pokaz);
   pokaz();
 })();

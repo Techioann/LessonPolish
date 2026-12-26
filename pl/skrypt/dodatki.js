@@ -292,6 +292,7 @@ window.DODATKI = (function () {
       pokazWzor();
     });
     tresc.appendChild(gotowe);
+    if (window.ANALIZATOR) tresc.appendChild(ANALIZATOR.przycisk(pole, z.temat));
     tresc.appendChild(info);
     tresc.appendChild(wzor);
     if (stan.gotowe) pokazWzor();

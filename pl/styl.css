@@ -444,3 +444,17 @@ body.feed-pelny .feed-pytanie { font-size: 1.35rem; }
 .mapa-dlaczego span { color: var(--szary); font-size: .85rem; font-weight: 700; margin-right: 2px; }
 .mapa-powod { background: var(--dobrze-tlo); border-radius: 12px; padding: 8px 12px; text-align: left; }
 .panel .mapa-dol .mapa-dlaczego { max-height: 45vh; overflow-y: auto; }
+
+/* ---------- analizator tekstu ---------- */
+.analiza-pasek { height: 10px; border-radius: 99px; background: var(--linia); overflow: hidden; margin: .5rem 0; }
+.analiza-pasek span { display: block; height: 100%; width: 0; background: var(--dobrze); transition: width .2s; }
+.analiza-tekst { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.9; }
+.analiza-blad { background: var(--zle-tlo); color: var(--zle); border-bottom: 2px solid var(--zle); border-radius: 4px; padding: 0 .15em; }
+.analiza-blad sup { font-size: .7em; font-weight: 700; margin-left: .15em; line-height: 0; }
+.analiza-karta p { margin: .4rem 0; overflow-wrap: anywhere; }
+.analiza-karta s { color: var(--zle); }
+.analiza-lekcje { border-left: 6px solid var(--akcent); }
+.przycisk:disabled { opacity: .45; cursor: not-allowed; }
+#wlasny-temat { display: block; width: 100%; margin-top: .3rem; }
+#wlasny-temat[hidden] { display: none; }
+.analiza-wynik { scroll-margin-top: 80px; }
